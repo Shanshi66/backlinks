@@ -1,6 +1,6 @@
 import { createServerFn } from '@tanstack/react-start'
 import { env } from 'cloudflare:workers'
-import { asc, eq, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, gte, like, lte, or, sql } from 'drizzle-orm'
 import { backlinks, createDb, projectBacklinks, projects } from '@/db'
 import { useAppSession } from '@/lib/session'
 
@@ -142,4 +142,218 @@ export const getProjectBacklinkCountFn = createServerFn({ method: 'GET' })
       .where(eq(projectBacklinks.projectId, id))
 
     return result[0]?.count ?? 0
+  })
+
+// ============================================
+// Phase 5: Project Backlinks API
+// ============================================
+
+// Type for project backlinks list params
+type ProjectBacklinksListParams = {
+  projectId: string
+  page?: number
+  limit?: number
+  search?: string
+  status?: 'PENDING' | 'SUBMITTED' | 'SKIPPED'
+  category?: string
+  drMin?: number
+  drMax?: number
+  priceMin?: number
+  priceMax?: number
+  sortBy?: 'dr' | 'price' | 'title' | 'status' | 'submittedAt'
+  sortOrder?: 'asc' | 'desc'
+}
+
+// List project backlinks with filters and pagination
+export const listProjectBacklinksFn = createServerFn({ method: 'GET' })
+  .inputValidator((params: ProjectBacklinksListParams) => params)
+  .handler(async ({ data }) => {
+    await requireAuth()
+
+    const db = createDb(env.DB)
+    const {
+      projectId,
+      page = 1,
+      limit = 20,
+      search,
+      status,
+      category,
+      drMin,
+      drMax,
+      priceMin,
+      priceMax,
+      sortBy = 'title',
+      sortOrder = 'asc',
+    } = data
+
+    const offset = (page - 1) * limit
+
+    // Build where conditions
+    const conditions = [eq(projectBacklinks.projectId, projectId)]
+
+    if (search) {
+      conditions.push(
+        or(
+          like(backlinks.url, `%${search}%`),
+          like(backlinks.title, `%${search}%`),
+        )!,
+      )
+    }
+
+    if (status) {
+      conditions.push(eq(projectBacklinks.status, status))
+    }
+
+    if (category) {
+      conditions.push(eq(backlinks.category, category))
+    }
+
+    if (drMin !== undefined) {
+      conditions.push(gte(backlinks.dr, drMin))
+    }
+
+    if (drMax !== undefined) {
+      conditions.push(lte(backlinks.dr, drMax))
+    }
+
+    if (priceMin !== undefined) {
+      conditions.push(gte(backlinks.price, priceMin))
+    }
+
+    if (priceMax !== undefined) {
+      conditions.push(lte(backlinks.price, priceMax))
+    }
+
+    const whereClause = and(...conditions)
+
+    // Build order by
+    const sortColumn = {
+      dr: backlinks.dr,
+      price: backlinks.price,
+      title: backlinks.title,
+      status: projectBacklinks.status,
+      submittedAt: projectBacklinks.submittedAt,
+    }[sortBy]
+
+    const orderFn = sortOrder === 'asc' ? asc : desc
+
+    // Get total count
+    const countResult = await db
+      .select({ count: sql<number>`count(*)` })
+      .from(projectBacklinks)
+      .innerJoin(backlinks, eq(projectBacklinks.backlinkId, backlinks.id))
+      .where(whereClause)
+
+    const total = countResult[0]?.count ?? 0
+
+    // Get paginated results with backlink details
+    const items = await db
+      .select({
+        id: projectBacklinks.id,
+        projectId: projectBacklinks.projectId,
+        backlinkId: projectBacklinks.backlinkId,
+        status: projectBacklinks.status,
+        submittedAt: projectBacklinks.submittedAt,
+        submittedUrl: projectBacklinks.submittedUrl,
+        notes: projectBacklinks.notes,
+        createdAt: projectBacklinks.createdAt,
+        updatedAt: projectBacklinks.updatedAt,
+        backlink: {
+          id: backlinks.id,
+          url: backlinks.url,
+          title: backlinks.title,
+          dr: backlinks.dr,
+          category: backlinks.category,
+          price: backlinks.price,
+        },
+      })
+      .from(projectBacklinks)
+      .innerJoin(backlinks, eq(projectBacklinks.backlinkId, backlinks.id))
+      .where(whereClause)
+      .orderBy(orderFn(sortColumn))
+      .limit(limit)
+      .offset(offset)
+
+    return {
+      items,
+      total,
+      page,
+      limit,
+      totalPages: Math.ceil(total / limit),
+    }
+  })
+
+// Get project statistics
+export const getProjectStatsFn = createServerFn({ method: 'GET' })
+  .inputValidator((projectId: string) => projectId)
+  .handler(async ({ data: projectId }) => {
+    await requireAuth()
+
+    const db = createDb(env.DB)
+
+    const result = await db
+      .select({
+        status: projectBacklinks.status,
+        count: sql<number>`count(*)`,
+      })
+      .from(projectBacklinks)
+      .where(eq(projectBacklinks.projectId, projectId))
+      .groupBy(projectBacklinks.status)
+
+    const stats = {
+      total: 0,
+      pending: 0,
+      submitted: 0,
+      skipped: 0,
+    }
+
+    for (const row of result) {
+      const count = row.count
+      stats.total += count
+      if (row.status === 'PENDING') {
+        stats.pending = count
+      } else if (row.status === 'SUBMITTED') {
+        stats.submitted = count
+      } else {
+        stats.skipped = count
+      }
+    }
+
+    return stats
+  })
+
+// Type for status update
+type UpdateStatusInput = {
+  projectId: string
+  backlinkId: string
+  status: 'PENDING' | 'SUBMITTED' | 'SKIPPED'
+  submittedUrl?: string | null
+}
+
+// Update project backlink status
+export const updateProjectBacklinkStatusFn = createServerFn({ method: 'POST' })
+  .inputValidator((input: UpdateStatusInput) => input)
+  .handler(async ({ data }) => {
+    await requireAuth()
+
+    const db = createDb(env.DB)
+    const { projectId, backlinkId, status, submittedUrl } = data
+    const now = new Date().toISOString()
+
+    await db
+      .update(projectBacklinks)
+      .set({
+        status,
+        submittedAt: status === 'SUBMITTED' ? now : null,
+        submittedUrl: status === 'SUBMITTED' ? (submittedUrl ?? null) : null,
+        updatedAt: now,
+      })
+      .where(
+        and(
+          eq(projectBacklinks.projectId, projectId),
+          eq(projectBacklinks.backlinkId, backlinkId),
+        ),
+      )
+
+    return { success: true }
   })
