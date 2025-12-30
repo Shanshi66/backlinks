@@ -1,0 +1,86 @@
+import { sqliteTable, text, integer, real } from 'drizzle-orm/sqlite-core'
+import { relations } from 'drizzle-orm'
+
+// 外链表
+export const backlinks = sqliteTable('backlinks', {
+  id: text('id').primaryKey(),
+  url: text('url').notNull(),
+  title: text('title').notNull(),
+  dr: integer('dr'), // Domain Rating 0-100
+  category: text('category'),
+  price: real('price'),
+  notes: text('notes'),
+  createdAt: text('created_at')
+    .notNull()
+    .$defaultFn(() => new Date().toISOString()),
+  updatedAt: text('updated_at')
+    .notNull()
+    .$defaultFn(() => new Date().toISOString()),
+})
+
+// 项目表
+export const projects = sqliteTable('projects', {
+  id: text('id').primaryKey(),
+  name: text('name').notNull(),
+  domain: text('domain'),
+  createdAt: text('created_at')
+    .notNull()
+    .$defaultFn(() => new Date().toISOString()),
+  updatedAt: text('updated_at')
+    .notNull()
+    .$defaultFn(() => new Date().toISOString()),
+})
+
+// 项目外链关联表
+export const projectBacklinks = sqliteTable('project_backlinks', {
+  id: text('id').primaryKey(),
+  projectId: text('project_id')
+    .notNull()
+    .references(() => projects.id, { onDelete: 'cascade' }),
+  backlinkId: text('backlink_id')
+    .notNull()
+    .references(() => backlinks.id, { onDelete: 'cascade' }),
+  status: text('status', { enum: ['PENDING', 'SUBMITTED', 'SKIPPED'] })
+    .notNull()
+    .default('PENDING'),
+  submittedAt: text('submitted_at'),
+  submittedUrl: text('submitted_url'),
+  notes: text('notes'),
+  createdAt: text('created_at')
+    .notNull()
+    .$defaultFn(() => new Date().toISOString()),
+  updatedAt: text('updated_at')
+    .notNull()
+    .$defaultFn(() => new Date().toISOString()),
+})
+
+// Relations
+export const backlinksRelations = relations(backlinks, ({ many }) => ({
+  projectBacklinks: many(projectBacklinks),
+}))
+
+export const projectsRelations = relations(projects, ({ many }) => ({
+  projectBacklinks: many(projectBacklinks),
+}))
+
+export const projectBacklinksRelations = relations(
+  projectBacklinks,
+  ({ one }) => ({
+    project: one(projects, {
+      fields: [projectBacklinks.projectId],
+      references: [projects.id],
+    }),
+    backlink: one(backlinks, {
+      fields: [projectBacklinks.backlinkId],
+      references: [backlinks.id],
+    }),
+  }),
+)
+
+// Type exports
+export type Backlink = typeof backlinks.$inferSelect
+export type NewBacklink = typeof backlinks.$inferInsert
+export type Project = typeof projects.$inferSelect
+export type NewProject = typeof projects.$inferInsert
+export type ProjectBacklink = typeof projectBacklinks.$inferSelect
+export type NewProjectBacklink = typeof projectBacklinks.$inferInsert
