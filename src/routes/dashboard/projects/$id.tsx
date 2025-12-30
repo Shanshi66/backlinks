@@ -11,6 +11,7 @@ import { DeleteProjectDialog } from '@/components/projects/DeleteProjectDialog'
 import { StatsCards } from '@/components/projects/StatsCards'
 import { ProjectBacklinksFilters } from '@/components/projects/ProjectBacklinksFilters'
 import { ProjectBacklinksTable } from '@/components/projects/ProjectBacklinksTable'
+import { usePageHeader } from '@/components/dashboard/PageHeaderContext'
 import {
   deleteProjectFn,
   getProjectBacklinkCountFn,
@@ -65,6 +66,7 @@ const initialFilters: ProjectBacklinksFiltersType = {
 function ProjectDetailPage() {
   const { id } = Route.useParams()
   const navigate = useNavigate()
+  const { setHeader } = usePageHeader()
 
   // Project state
   const [project, setProject] = useState<Project | null>(null)
@@ -110,6 +112,48 @@ function ProjectDetailPage() {
 
     fetchProject()
   }, [id])
+
+  // Handle opening delete dialog
+  const handleOpenDeleteDialog = useCallback(async () => {
+    try {
+      const count = await getProjectBacklinkCountFn({ data: id })
+      setBacklinkCount(count)
+      setShowDeleteDialog(true)
+    } catch {
+      toast.error('Failed to load project info')
+    }
+  }, [id])
+
+  // Set page header
+  useEffect(() => {
+    if (project) {
+      setHeader({
+        title: project.name,
+        subtitle: project.domain ?? undefined,
+        actions: (
+          <div className="flex gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setShowEditForm(true)}
+            >
+              <Settings className="mr-2 h-4 w-4" />
+              Settings
+            </Button>
+            <Button
+              variant="destructive"
+              size="sm"
+              onClick={handleOpenDeleteDialog}
+            >
+              <Trash2 className="mr-2 h-4 w-4" />
+              Delete
+            </Button>
+          </div>
+        ),
+      })
+    }
+    return () => setHeader(null)
+  }, [project, setHeader, handleOpenDeleteDialog])
 
   // Fetch stats
   const fetchStats = useCallback(async () => {
@@ -245,16 +289,6 @@ function ProjectDetailPage() {
     }
   }
 
-  const handleOpenDeleteDialog = async () => {
-    try {
-      const count = await getProjectBacklinkCountFn({ data: id })
-      setBacklinkCount(count)
-      setShowDeleteDialog(true)
-    } catch {
-      toast.error('Failed to load project info')
-    }
-  }
-
   const handleUpdateProject = async (data: {
     name: string
     domain?: string | null
@@ -307,26 +341,6 @@ function ProjectDetailPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold">{project.name}</h1>
-          {project.domain && (
-            <p className="text-sm text-muted-foreground">{project.domain}</p>
-          )}
-        </div>
-        <div className="flex gap-2">
-          <Button variant="outline" onClick={() => setShowEditForm(true)}>
-            <Settings className="mr-2 h-4 w-4" />
-            Settings
-          </Button>
-          <Button variant="destructive" onClick={handleOpenDeleteDialog}>
-            <Trash2 className="mr-2 h-4 w-4" />
-            Delete
-          </Button>
-        </div>
-      </div>
-
       {/* Stats Cards */}
       <StatsCards stats={stats} isLoading={isStatsLoading} />
 

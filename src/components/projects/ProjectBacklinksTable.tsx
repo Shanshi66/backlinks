@@ -208,9 +208,7 @@ export function ProjectBacklinksTable({
                       <Button
                         variant="ghost"
                         size="icon-sm"
-                        onClick={() =>
-                          onStatusChange(pb.backlinkId, 'PENDING')
-                        }
+                        onClick={() => onStatusChange(pb.backlinkId, 'PENDING')}
                         title="Reset to Pending"
                         disabled={isItemUpdating}
                       >

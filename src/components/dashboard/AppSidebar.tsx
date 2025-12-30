@@ -1,6 +1,5 @@
 import { Link, useLocation, useNavigate } from '@tanstack/react-router'
 import {
-  ChevronDown,
   ChevronUp,
   FolderKanban,
   Library,
@@ -8,11 +7,6 @@ import {
   LogOut,
   Plus,
 } from 'lucide-react'
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from '@/components/ui/collapsible'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -103,52 +97,45 @@ export function AppSidebar({
 
         {/* Projects */}
         <SidebarGroup>
-          <Collapsible defaultOpen className="group/collapsible">
-            <SidebarGroupLabel asChild>
-              <CollapsibleTrigger className="flex w-full items-center">
-                <FolderKanban className="mr-2 size-4" />
-                Projects
-                <ChevronDown className="ml-auto size-4 transition-transform group-data-[state=open]/collapsible:rotate-180" />
-              </CollapsibleTrigger>
-            </SidebarGroupLabel>
-            <SidebarGroupAction title="Add Project" onClick={onNewProject}>
-              <Plus />
-              <span className="sr-only">Add Project</span>
-            </SidebarGroupAction>
-            <CollapsibleContent>
-              <SidebarGroupContent>
-                <SidebarMenu>
-                  {projects.map((project) => {
-                    const isActive =
-                      location.pathname === `/dashboard/projects/${project.id}`
-                    return (
-                      <SidebarMenuItem key={project.id}>
-                        <SidebarMenuButton asChild isActive={isActive}>
-                          <Link
-                            to="/dashboard/projects/$id"
-                            params={{ id: project.id }}
-                          >
-                            <span>{project.name}</span>
-                          </Link>
-                        </SidebarMenuButton>
-                      </SidebarMenuItem>
-                    )
-                  })}
-                  {projects.length === 0 && (
-                    <SidebarMenuItem>
-                      <SidebarMenuButton
-                        className="text-muted-foreground"
-                        onClick={onNewProject}
+          <SidebarGroupLabel>
+            <FolderKanban className="mr-2 size-4" />
+            Projects
+          </SidebarGroupLabel>
+          <SidebarGroupAction title="Add Project" onClick={onNewProject}>
+            <Plus />
+            <span className="sr-only">Add Project</span>
+          </SidebarGroupAction>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {projects.map((project) => {
+                const isActive =
+                  location.pathname === `/dashboard/projects/${project.id}`
+                return (
+                  <SidebarMenuItem key={project.id}>
+                    <SidebarMenuButton asChild isActive={isActive}>
+                      <Link
+                        to="/dashboard/projects/$id"
+                        params={{ id: project.id }}
                       >
-                        <Plus className="size-4" />
-                        <span>New Project</span>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  )}
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </CollapsibleContent>
-          </Collapsible>
+                        <span>{project.name}</span>
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                )
+              })}
+              {projects.length === 0 && (
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    className="text-muted-foreground"
+                    onClick={onNewProject}
+                  >
+                    <Plus className="size-4" />
+                    <span>New Project</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              )}
+            </SidebarMenu>
+          </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
 

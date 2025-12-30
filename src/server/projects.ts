@@ -26,10 +26,7 @@ export const listProjectsFn = createServerFn({ method: 'GET' }).handler(
 
     const db = createDb(env.DB)
 
-    const items = await db
-      .select()
-      .from(projects)
-      .orderBy(asc(projects.name))
+    const items = await db.select().from(projects).orderBy(asc(projects.name))
 
     return items
   },
@@ -43,10 +40,7 @@ export const getProjectFn = createServerFn({ method: 'GET' })
 
     const db = createDb(env.DB)
 
-    const result = await db
-      .select()
-      .from(projects)
-      .where(eq(projects.id, id))
+    const result = await db.select().from(projects).where(eq(projects.id, id))
 
     if (result.length === 0) {
       throw new Error('Project not found')

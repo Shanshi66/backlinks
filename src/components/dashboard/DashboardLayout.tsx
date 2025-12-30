@@ -4,7 +4,11 @@ import { toast } from 'sonner'
 import { AppSidebar } from './AppSidebar'
 import { PageHeaderProvider, usePageHeader } from './PageHeaderContext'
 import { ProjectForm } from '@/components/projects/ProjectForm'
-import { SidebarInset, SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar'
+import {
+  SidebarInset,
+  SidebarProvider,
+  SidebarTrigger,
+} from '@/components/ui/sidebar'
 import { createProjectFn, listProjectsFn } from '@/server/projects'
 
 function PageHeader() {
@@ -25,7 +29,7 @@ function PageHeader() {
           )}
         </div>
         {header.actions && (
-          <div className="ml-4 flex-shrink-0">{header.actions}</div>
+          <div className="ml-4 shrink-0">{header.actions}</div>
         )}
       </div>
     </>
