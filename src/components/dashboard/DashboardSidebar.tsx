@@ -11,9 +11,13 @@ interface Project {
 
 interface DashboardSidebarProps {
   projects?: Array<Project>
+  onNewProject?: () => void
 }
 
-export function DashboardSidebar({ projects = [] }: DashboardSidebarProps) {
+export function DashboardSidebar({
+  projects = [],
+  onNewProject,
+}: DashboardSidebarProps) {
   const location = useLocation()
   const [projectsExpanded, setProjectsExpanded] = useState(true)
 
@@ -80,6 +84,7 @@ export function DashboardSidebar({ projects = [] }: DashboardSidebarProps) {
                 variant="ghost"
                 size="sm"
                 className="w-full justify-start gap-2 text-muted-foreground"
+                onClick={onNewProject}
               >
                 <Plus className="h-4 w-4" />
                 <span>New Project</span>
