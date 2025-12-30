@@ -155,10 +155,11 @@ export function AppSidebar({
               </DropdownMenuTrigger>
               <DropdownMenuContent
                 side="top"
-                className="w-[--radix-popper-anchor-width]"
+                align="start"
+                className="w-[calc(var(--radix-popper-anchor-width)+2px)] p-0 -ml-px"
               >
-                <DropdownMenuItem onClick={handleLogout}>
-                  <LogOut className="mr-2 size-4" />
+                <DropdownMenuItem onClick={handleLogout} className="m-1">
+                  <LogOut className="size-4" />
                   <span>Logout</span>
                 </DropdownMenuItem>
               </DropdownMenuContent>
