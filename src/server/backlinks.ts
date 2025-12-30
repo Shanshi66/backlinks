@@ -1,0 +1,262 @@
+import { createServerFn } from '@tanstack/react-start'
+import { env } from 'cloudflare:workers'
+import { and, asc, desc, eq, gte, like, lte, or, sql } from 'drizzle-orm'
+import { backlinks, createDb, projectBacklinks, projects } from '@/db'
+import { useAppSession } from '@/lib/session'
+
+// Auth middleware helper
+async function requireAuth() {
+  const session = await useAppSession()
+  if (!session.data.isAuthenticated) {
+    throw new Error('Unauthorized')
+  }
+  return session.data
+}
+
+// Type for pagination and filtering
+type BacklinksListParams = {
+  page?: number
+  limit?: number
+  search?: string
+  category?: string
+  drMin?: number
+  drMax?: number
+  priceMin?: number
+  priceMax?: number
+  sortBy?: 'dr' | 'price' | 'createdAt' | 'title'
+  sortOrder?: 'asc' | 'desc'
+}
+
+// Type for backlink input
+type BacklinkInput = {
+  url: string
+  title: string
+  dr?: number | null
+  category?: string | null
+  price?: number | null
+  notes?: string | null
+}
+
+// List backlinks with pagination, search, and filtering
+export const listBacklinksFn = createServerFn({ method: 'GET' })
+  .inputValidator((params: BacklinksListParams) => params)
+  .handler(async ({ data }) => {
+    await requireAuth()
+
+    const db = createDb(env.DB)
+    const {
+      page = 1,
+      limit = 20,
+      search,
+      category,
+      drMin,
+      drMax,
+      priceMin,
+      priceMax,
+      sortBy = 'createdAt',
+      sortOrder = 'desc',
+    } = data
+
+    const offset = (page - 1) * limit
+
+    // Build where conditions
+    const conditions = []
+
+    if (search) {
+      conditions.push(
+        or(
+          like(backlinks.url, `%${search}%`),
+          like(backlinks.title, `%${search}%`),
+        ),
+      )
+    }
+
+    if (category) {
+      conditions.push(eq(backlinks.category, category))
+    }
+
+    if (drMin !== undefined) {
+      conditions.push(gte(backlinks.dr, drMin))
+    }
+
+    if (drMax !== undefined) {
+      conditions.push(lte(backlinks.dr, drMax))
+    }
+
+    if (priceMin !== undefined) {
+      conditions.push(gte(backlinks.price, priceMin))
+    }
+
+    if (priceMax !== undefined) {
+      conditions.push(lte(backlinks.price, priceMax))
+    }
+
+    const whereClause = conditions.length > 0 ? and(...conditions) : undefined
+
+    // Build order by
+    const sortColumn = {
+      dr: backlinks.dr,
+      price: backlinks.price,
+      createdAt: backlinks.createdAt,
+      title: backlinks.title,
+    }[sortBy]
+
+    const orderFn = sortOrder === 'asc' ? asc : desc
+
+    // Get total count
+    const countResult = await db
+      .select({ count: sql<number>`count(*)` })
+      .from(backlinks)
+      .where(whereClause)
+
+    const total = countResult[0]?.count ?? 0
+
+    // Get paginated results
+    const items = await db
+      .select()
+      .from(backlinks)
+      .where(whereClause)
+      .orderBy(orderFn(sortColumn))
+      .limit(limit)
+      .offset(offset)
+
+    return {
+      items,
+      total,
+      page,
+      limit,
+      totalPages: Math.ceil(total / limit),
+    }
+  })
+
+// Get all categories for filter dropdown
+export const listCategoriesFn = createServerFn({ method: 'GET' }).handler(
+  async () => {
+    await requireAuth()
+
+    const db = createDb(env.DB)
+
+    const result = await db
+      .selectDistinct({ category: backlinks.category })
+      .from(backlinks)
+      .where(
+        sql`${backlinks.category} IS NOT NULL AND ${backlinks.category} != ''`,
+      )
+
+    return result.map((r) => r.category).filter(Boolean) as Array<string>
+  },
+)
+
+// Get a single backlink by ID
+export const getBacklinkFn = createServerFn({ method: 'GET' })
+  .inputValidator((id: string) => id)
+  .handler(async ({ data: id }) => {
+    await requireAuth()
+
+    const db = createDb(env.DB)
+
+    const result = await db.select().from(backlinks).where(eq(backlinks.id, id))
+
+    if (result.length === 0) {
+      throw new Error('Backlink not found')
+    }
+
+    return result[0]
+  })
+
+// Create a new backlink
+export const createBacklinkFn = createServerFn({ method: 'POST' })
+  .inputValidator((input: BacklinkInput) => input)
+  .handler(async ({ data }) => {
+    await requireAuth()
+
+    const db = createDb(env.DB)
+    const id = crypto.randomUUID()
+    const now = new Date().toISOString()
+
+    // Insert the backlink
+    await db.insert(backlinks).values({
+      id,
+      url: data.url,
+      title: data.title,
+      dr: data.dr ?? null,
+      category: data.category ?? null,
+      price: data.price ?? null,
+      notes: data.notes ?? null,
+      createdAt: now,
+      updatedAt: now,
+    })
+
+    // Auto-sync: Create project_backlinks records for all existing projects
+    const allProjects = await db.select({ id: projects.id }).from(projects)
+
+    if (allProjects.length > 0) {
+      const projectBacklinkRecords = allProjects.map((project) => ({
+        id: crypto.randomUUID(),
+        projectId: project.id,
+        backlinkId: id,
+        status: 'PENDING' as const,
+        createdAt: now,
+        updatedAt: now,
+      }))
+
+      await db.insert(projectBacklinks).values(projectBacklinkRecords)
+    }
+
+    return { id }
+  })
+
+// Update a backlink
+export const updateBacklinkFn = createServerFn({ method: 'POST' })
+  .inputValidator((input: { id: string } & BacklinkInput) => input)
+  .handler(async ({ data }) => {
+    await requireAuth()
+
+    const db = createDb(env.DB)
+    const { id, ...updateData } = data
+
+    await db
+      .update(backlinks)
+      .set({
+        url: updateData.url,
+        title: updateData.title,
+        dr: updateData.dr ?? null,
+        category: updateData.category ?? null,
+        price: updateData.price ?? null,
+        notes: updateData.notes ?? null,
+        updatedAt: new Date().toISOString(),
+      })
+      .where(eq(backlinks.id, id))
+
+    return { success: true }
+  })
+
+// Delete a backlink
+export const deleteBacklinkFn = createServerFn({ method: 'POST' })
+  .inputValidator((id: string) => id)
+  .handler(async ({ data: id }) => {
+    await requireAuth()
+
+    const db = createDb(env.DB)
+
+    // The projectBacklinks records will be auto-deleted due to ON DELETE CASCADE
+    await db.delete(backlinks).where(eq(backlinks.id, id))
+
+    return { success: true }
+  })
+
+// Get count of projects that will be affected when deleting a backlink
+export const getBacklinkProjectCountFn = createServerFn({ method: 'GET' })
+  .inputValidator((id: string) => id)
+  .handler(async ({ data: id }) => {
+    await requireAuth()
+
+    const db = createDb(env.DB)
+
+    const result = await db
+      .select({ count: sql<number>`count(*)` })
+      .from(projectBacklinks)
+      .where(eq(projectBacklinks.backlinkId, id))
+
+    return result[0]?.count ?? 0
+  })

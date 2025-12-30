@@ -1,5 +1,5 @@
 import { Link, useLocation } from '@tanstack/react-router'
-import { Library, FolderKanban, Plus, ChevronDown } from 'lucide-react'
+import { ChevronDown, FolderKanban, Library, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
@@ -10,7 +10,7 @@ interface Project {
 }
 
 interface DashboardSidebarProps {
-  projects?: Project[]
+  projects?: Array<Project>
 }
 
 export function DashboardSidebar({ projects = [] }: DashboardSidebarProps) {
@@ -56,7 +56,8 @@ export function DashboardSidebar({ projects = [] }: DashboardSidebarProps) {
           {projectsExpanded && (
             <div className="ml-4 mt-1 space-y-1 border-l border-sidebar-border pl-4">
               {projects.map((project) => {
-                const isActive = location.pathname === `/dashboard/projects/${project.id}`
+                const isActive =
+                  location.pathname === `/dashboard/projects/${project.id}`
                 return (
                   <Link
                     key={project.id}

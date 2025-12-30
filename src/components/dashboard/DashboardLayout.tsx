@@ -1,4 +1,4 @@
-import { Outlet } from '@tanstack/react-router'
+import { Outlet, useRouteContext } from '@tanstack/react-router'
 import { DashboardHeader } from './DashboardHeader'
 import { DashboardSidebar } from './DashboardSidebar'
 
@@ -9,9 +9,11 @@ const mockProjects = [
 ]
 
 export function DashboardLayout() {
+  const { user } = useRouteContext({ from: '/dashboard' })
+
   return (
     <div className="flex h-screen flex-col">
-      <DashboardHeader />
+      <DashboardHeader userEmail={user.email} />
       <div className="flex flex-1 overflow-hidden">
         <DashboardSidebar projects={mockProjects} />
         <main className="flex-1 overflow-auto bg-background p-6">

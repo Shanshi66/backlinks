@@ -151,12 +151,8 @@
           "name": "project_backlinks_project_id_projects_id_fk",
           "tableFrom": "project_backlinks",
           "tableTo": "projects",
-          "columnsFrom": [
-            "project_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["project_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -164,12 +160,8 @@
           "name": "project_backlinks_backlink_id_backlinks_id_fk",
           "tableFrom": "project_backlinks",
           "tableTo": "backlinks",
-          "columnsFrom": [
-            "backlink_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["backlink_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }

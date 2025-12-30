@@ -40,3 +40,7 @@
 ## phase 1 实现
 
 实现 @specs/002-implementation.md 中的 phase 1
+
+实现 @specs/002-implementation.md 中的 phase 2
+
+实现 @specs/002-implementation.md 中的 phase 3

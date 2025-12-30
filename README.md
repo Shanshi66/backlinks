@@ -5,6 +5,7 @@ A clean TanStack Start project template ready for development.
 ## About
 
 This is a minimal TanStack Start application with:
+
 - **TanStack Start** - Full-stack React framework with SSR
 - **TanStack Router** - File-based routing
 - **Tailwind CSS** - Utility-first styling
@@ -31,17 +32,21 @@ The application will be available at [http://localhost:3000](http://localhost:30
 ## Available Scripts
 
 ### Development
+
 - `pnpm start` - Start development server
 - `pnpm dev` - Alternative development server command
 
 ### Building
+
 - `pnpm build` - Build for production
 - `pnpm preview` - Preview production build
 
 ### Testing
+
 - `pnpm test` - Run tests with Vitest
 
 ### Code Quality
+
 - `pnpm lint` - Lint code with ESLint
 - `pnpm format` - Format code with Prettier
 - `pnpm check` - Run both linting and formatting checks
@@ -69,7 +74,7 @@ To add a new route, create a new file in the `src/routes/` directory. TanStack w
 Import the `Link` component:
 
 ```tsx
-import { Link } from "@tanstack/react-router";
+import { Link } from '@tanstack/react-router'
 ```
 
 Use it in your JSX:
@@ -83,6 +88,7 @@ More information: [Link documentation](https://tanstack.com/router/v1/docs/frame
 ## Styling
 
 This project uses [Tailwind CSS](https://tailwindcss.com/) v4 for styling. The configuration supports:
+
 - Dark mode
 - Gradient utilities
 - Custom animations
