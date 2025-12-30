@@ -1,9 +1,9 @@
 import { Outlet, useRouteContext } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
-import { DashboardHeader } from './DashboardHeader'
-import { DashboardSidebar } from './DashboardSidebar'
+import { AppSidebar } from './AppSidebar'
 import { ProjectForm } from '@/components/projects/ProjectForm'
+import { SidebarInset, SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar'
 import { createProjectFn, listProjectsFn } from '@/server/projects'
 
 type Project = {
@@ -58,17 +58,20 @@ export function DashboardLayout() {
   }
 
   return (
-    <div className="flex h-screen flex-col">
-      <DashboardHeader userEmail={user.email} />
-      <div className="flex flex-1 overflow-hidden">
-        <DashboardSidebar
-          projects={isLoading ? [] : projects}
-          onNewProject={handleNewProject}
-        />
-        <main className="flex-1 overflow-auto bg-background p-6">
+    <SidebarProvider>
+      <AppSidebar
+        projects={isLoading ? [] : projects}
+        userEmail={user.email}
+        onNewProject={handleNewProject}
+      />
+      <SidebarInset>
+        <header className="flex h-14 shrink-0 items-center gap-2 border-b px-4">
+          <SidebarTrigger className="-ml-1" />
+        </header>
+        <main className="flex-1 overflow-auto p-6">
           <Outlet />
         </main>
-      </div>
+      </SidebarInset>
 
       {/* Project Form Modal */}
       <ProjectForm
@@ -77,6 +80,6 @@ export function DashboardLayout() {
         onSubmit={handleCreateProject}
         isLoading={isSubmitting}
       />
-    </div>
+    </SidebarProvider>
   )
 }
