@@ -2,9 +2,35 @@ import { Outlet, useRouteContext } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { AppSidebar } from './AppSidebar'
+import { PageHeaderProvider, usePageHeader } from './PageHeaderContext'
 import { ProjectForm } from '@/components/projects/ProjectForm'
 import { SidebarInset, SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar'
 import { createProjectFn, listProjectsFn } from '@/server/projects'
+
+function PageHeader() {
+  const { header } = usePageHeader()
+
+  if (!header) return null
+
+  return (
+    <>
+      <div className="h-4 w-px bg-border" />
+      <div className="flex flex-1 items-center justify-between">
+        <div className="min-w-0">
+          <h1 className="text-lg font-semibold leading-tight truncate">
+            {header.title}
+          </h1>
+          {header.subtitle && (
+            <p className="text-sm text-muted-foreground">{header.subtitle}</p>
+          )}
+        </div>
+        {header.actions && (
+          <div className="ml-4 flex-shrink-0">{header.actions}</div>
+        )}
+      </div>
+    </>
+  )
+}
 
 type Project = {
   id: string
@@ -59,27 +85,30 @@ export function DashboardLayout() {
 
   return (
     <SidebarProvider>
-      <AppSidebar
-        projects={isLoading ? [] : projects}
-        userEmail={user.email}
-        onNewProject={handleNewProject}
-      />
-      <SidebarInset>
-        <header className="flex h-14 shrink-0 items-center gap-2 border-b px-4">
-          <SidebarTrigger className="-ml-1" />
-        </header>
-        <main className="flex-1 overflow-auto p-6">
-          <Outlet />
-        </main>
-      </SidebarInset>
+      <PageHeaderProvider>
+        <AppSidebar
+          projects={isLoading ? [] : projects}
+          userEmail={user.email}
+          onNewProject={handleNewProject}
+        />
+        <SidebarInset>
+          <header className="flex h-14 shrink-0 items-center gap-2 border-b px-4">
+            <SidebarTrigger className="-ml-1" />
+            <PageHeader />
+          </header>
+          <main className="flex-1 overflow-auto p-6">
+            <Outlet />
+          </main>
+        </SidebarInset>
 
-      {/* Project Form Modal */}
-      <ProjectForm
-        open={showProjectForm}
-        onOpenChange={setShowProjectForm}
-        onSubmit={handleCreateProject}
-        isLoading={isSubmitting}
-      />
+        {/* Project Form Modal */}
+        <ProjectForm
+          open={showProjectForm}
+          onOpenChange={setShowProjectForm}
+          onSubmit={handleCreateProject}
+          isLoading={isSubmitting}
+        />
+      </PageHeaderProvider>
     </SidebarProvider>
   )
 }

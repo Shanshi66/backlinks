@@ -37,10 +37,18 @@
 
 根据需求设计文档 @specs/001-mvp-design.md 制定实施计划，输出为 @specs/002-implementation.md 文件。因为项目比较简单，最多不超过 5 个 phases。
 
-## phase 1 实现
+## phase 实现
 
 实现 @specs/002-implementation.md 中的 phase 1
 
 实现 @specs/002-implementation.md 中的 phase 2
 
 实现 @specs/002-implementation.md 中的 phase 3
+
+实现 @specs/002-implementation.md 中的 phase 4
+
+实现 @specs/002-implementation.md 中的 phase 5
+
+## sidebar 优化
+
+使用 shadcn/ui 的 sidebar 优化当前的 dashboard 侧边栏，将 header 内容移到 sidebar 中，用户信息和登出按钮放到 sidebar 下方。使用 Ref mcp 查看 shadcn 文档。

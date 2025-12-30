@@ -1,9 +1,10 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { useServerFn } from '@tanstack/react-start'
 import { toast } from 'sonner'
 import { PlusIcon } from 'lucide-react'
 import type { Backlink } from '@/db/schema'
+import { usePageHeader } from '@/components/dashboard/PageHeaderContext'
 import { Button } from '@/components/ui/button'
 import { Pagination } from '@/components/ui/pagination'
 import { BacklinksTable } from '@/components/backlinks/BacklinksTable'
@@ -55,6 +56,7 @@ const initialFilters: Filters = {
 function LibraryPage() {
   const { backlinksData: initialData, categories: initialCategories } =
     Route.useLoaderData()
+  const { setHeader } = usePageHeader()
 
   // State
   const [backlinks, setBacklinks] = useState(initialData.items)
@@ -151,6 +153,24 @@ function LibraryPage() {
     setIsFormOpen(true)
   }
 
+  // Set page header
+  useEffect(() => {
+    setHeader({
+      title: 'Backlink Library',
+      subtitle: `${total} backlink${total !== 1 ? 's' : ''} in total`,
+      actions: (
+        <Button onClick={handleAddClick}>
+          <PlusIcon className="h-4 w-4 mr-2" />
+          Add Backlink
+        </Button>
+      ),
+    })
+
+    return () => {
+      setHeader(null)
+    }
+  }, [setHeader, total])
+
   // Handle edit backlink
   const handleEdit = (backlink: Backlink) => {
     setEditingBacklink(backlink)
@@ -237,20 +257,6 @@ function LibraryPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold">Backlink Library</h1>
-          <p className="text-sm text-muted-foreground">
-            {total} backlink{total !== 1 ? 's' : ''} in total
-          </p>
-        </div>
-        <Button onClick={handleAddClick}>
-          <PlusIcon className="h-4 w-4 mr-2" />
-          Add Backlink
-        </Button>
-      </div>
-
       {/* Filters */}
       <BacklinksFilters
         filters={filters}
