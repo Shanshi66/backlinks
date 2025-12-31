@@ -12,6 +12,7 @@ import { StatsCards } from '@/components/projects/StatsCards'
 import { ProjectBacklinksFilters } from '@/components/projects/ProjectBacklinksFilters'
 import { ProjectBacklinksTable } from '@/components/projects/ProjectBacklinksTable'
 import { usePageHeader } from '@/components/dashboard/PageHeaderContext'
+import { useProjects } from '@/components/dashboard/ProjectsContext'
 import {
   deleteProjectFn,
   getProjectBacklinkCountFn,
@@ -67,6 +68,7 @@ function ProjectDetailPage() {
   const { id } = Route.useParams()
   const navigate = useNavigate()
   const { setHeader } = usePageHeader()
+  const { refreshProjects } = useProjects()
 
   // Project state
   const [project, setProject] = useState<Project | null>(null)
@@ -299,10 +301,9 @@ function ProjectDetailPage() {
       setProject((prev) =>
         prev ? { ...prev, name: data.name, domain: data.domain ?? null } : prev,
       )
+      await refreshProjects()
       setShowEditForm(false)
       toast.success('Project updated successfully')
-      // Reload page to update sidebar
-      window.location.reload()
     } catch {
       toast.error('Failed to update project')
     } finally {
@@ -314,6 +315,7 @@ function ProjectDetailPage() {
     setIsSubmitting(true)
     try {
       await deleteProjectFn({ data: id })
+      await refreshProjects()
       toast.success('Project deleted successfully')
       navigate({ to: '/dashboard/library' })
     } catch {

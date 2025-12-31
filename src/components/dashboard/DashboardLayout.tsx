@@ -1,8 +1,9 @@
 import { Outlet, useRouteContext } from '@tanstack/react-router'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { AppSidebar } from './AppSidebar'
 import { PageHeaderProvider, usePageHeader } from './PageHeaderContext'
+import { ProjectsProvider } from './ProjectsContext'
 import { ProjectForm } from '@/components/projects/ProjectForm'
 import {
   SidebarInset,
@@ -49,21 +50,22 @@ export function DashboardLayout() {
   const [showProjectForm, setShowProjectForm] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
+  // Fetch projects function (memoized for context)
+  const fetchProjects = useCallback(async () => {
+    try {
+      const data = await listProjectsFn()
+      setProjects(data.map((p) => ({ id: p.id, name: p.name })))
+    } catch {
+      toast.error('Failed to load projects')
+    } finally {
+      setIsLoading(false)
+    }
+  }, [])
+
   // Fetch projects on mount
   useEffect(() => {
-    const fetchProjects = async () => {
-      try {
-        const data = await listProjectsFn()
-        setProjects(data.map((p) => ({ id: p.id, name: p.name })))
-      } catch {
-        toast.error('Failed to load projects')
-      } finally {
-        setIsLoading(false)
-      }
-    }
-
     fetchProjects()
-  }, [])
+  }, [fetchProjects])
 
   const handleNewProject = () => {
     setShowProjectForm(true)
@@ -101,7 +103,11 @@ export function DashboardLayout() {
             <PageHeader />
           </header>
           <main className="flex-1 overflow-auto p-6">
-            <Outlet />
+            <ProjectsProvider
+              value={{ projects, refreshProjects: fetchProjects }}
+            >
+              <Outlet />
+            </ProjectsProvider>
           </main>
         </SidebarInset>
 
