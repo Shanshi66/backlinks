@@ -123,17 +123,6 @@ export function AppSidebar({
                   </SidebarMenuItem>
                 )
               })}
-              {projects.length === 0 && (
-                <SidebarMenuItem>
-                  <SidebarMenuButton
-                    className="text-muted-foreground"
-                    onClick={onNewProject}
-                  >
-                    <Plus className="size-4" />
-                    <span>New Project</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              )}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
