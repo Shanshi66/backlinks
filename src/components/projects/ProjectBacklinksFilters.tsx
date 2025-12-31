@@ -17,10 +17,6 @@ export type ProjectBacklinksFiltersType = {
   search: string
   status: Status
   category: string
-  drMin: string
-  drMax: string
-  priceMin: string
-  priceMax: string
   sortBy: SortBy
   sortOrder: SortOrder
 }
@@ -48,10 +44,6 @@ export function ProjectBacklinksFilters({
       search: '',
       status: '',
       category: '',
-      drMin: '',
-      drMax: '',
-      priceMin: '',
-      priceMax: '',
       sortBy: 'title',
       sortOrder: 'asc',
     })
@@ -61,10 +53,6 @@ export function ProjectBacklinksFilters({
     filters.search ||
     filters.status ||
     filters.category ||
-    filters.drMin ||
-    filters.drMax ||
-    filters.priceMin ||
-    filters.priceMax ||
     filters.sortBy !== 'title' ||
     filters.sortOrder !== 'asc'
 
@@ -160,54 +148,6 @@ export function ProjectBacklinksFilters({
               ))}
             </SelectContent>
           </Select>
-        </div>
-
-        {/* DR Range */}
-        <div className="flex items-center gap-2">
-          <span className="text-sm text-muted-foreground">DR:</span>
-          <Input
-            type="number"
-            min="0"
-            max="100"
-            placeholder="Min"
-            className="w-[70px]"
-            value={filters.drMin}
-            onChange={(e) => handleChange('drMin', e.target.value)}
-          />
-          <span className="text-muted-foreground">-</span>
-          <Input
-            type="number"
-            min="0"
-            max="100"
-            placeholder="Max"
-            className="w-[70px]"
-            value={filters.drMax}
-            onChange={(e) => handleChange('drMax', e.target.value)}
-          />
-        </div>
-
-        {/* Price Range */}
-        <div className="flex items-center gap-2">
-          <span className="text-sm text-muted-foreground">Price:</span>
-          <Input
-            type="number"
-            min="0"
-            step="0.01"
-            placeholder="Min"
-            className="w-[80px]"
-            value={filters.priceMin}
-            onChange={(e) => handleChange('priceMin', e.target.value)}
-          />
-          <span className="text-muted-foreground">-</span>
-          <Input
-            type="number"
-            min="0"
-            step="0.01"
-            placeholder="Max"
-            className="w-[80px]"
-            value={filters.priceMax}
-            onChange={(e) => handleChange('priceMax', e.target.value)}
-          />
         </div>
 
         {/* Reset Button */}

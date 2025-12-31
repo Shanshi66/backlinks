@@ -34,10 +34,6 @@ export const Route = createFileRoute('/dashboard/library')({
 type Filters = {
   search: string
   category: string
-  drMin: string
-  drMax: string
-  priceMin: string
-  priceMax: string
   sortBy: 'dr' | 'price' | 'createdAt' | 'title'
   sortOrder: 'asc' | 'desc'
 }
@@ -45,10 +41,6 @@ type Filters = {
 const initialFilters: Filters = {
   search: '',
   category: '',
-  drMin: '',
-  drMax: '',
-  priceMin: '',
-  priceMax: '',
   sortBy: 'createdAt',
   sortOrder: 'desc',
 }
@@ -99,18 +91,6 @@ function LibraryPage() {
             limit: 20,
             search: newFilters.search || undefined,
             category: newFilters.category || undefined,
-            drMin: newFilters.drMin
-              ? parseInt(newFilters.drMin, 10)
-              : undefined,
-            drMax: newFilters.drMax
-              ? parseInt(newFilters.drMax, 10)
-              : undefined,
-            priceMin: newFilters.priceMin
-              ? parseFloat(newFilters.priceMin)
-              : undefined,
-            priceMax: newFilters.priceMax
-              ? parseFloat(newFilters.priceMax)
-              : undefined,
             sortBy: newFilters.sortBy,
             sortOrder: newFilters.sortOrder,
           },

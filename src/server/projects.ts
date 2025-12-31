@@ -1,6 +1,6 @@
 import { createServerFn } from '@tanstack/react-start'
 import { env } from 'cloudflare:workers'
-import { and, asc, desc, eq, gte, like, lte, or, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, like, or, sql } from 'drizzle-orm'
 import { backlinks, createDb, projectBacklinks, projects } from '@/db'
 import { useAppSession } from '@/lib/session'
 
@@ -150,10 +150,6 @@ type ProjectBacklinksListParams = {
   search?: string
   status?: 'PENDING' | 'SUBMITTED' | 'SKIPPED'
   category?: string
-  drMin?: number
-  drMax?: number
-  priceMin?: number
-  priceMax?: number
   sortBy?: 'dr' | 'price' | 'title' | 'status' | 'submittedAt'
   sortOrder?: 'asc' | 'desc'
 }
@@ -172,10 +168,6 @@ export const listProjectBacklinksFn = createServerFn({ method: 'GET' })
       search,
       status,
       category,
-      drMin,
-      drMax,
-      priceMin,
-      priceMax,
       sortBy = 'title',
       sortOrder = 'asc',
     } = data
@@ -200,22 +192,6 @@ export const listProjectBacklinksFn = createServerFn({ method: 'GET' })
 
     if (category) {
       conditions.push(eq(backlinks.category, category))
-    }
-
-    if (drMin !== undefined) {
-      conditions.push(gte(backlinks.dr, drMin))
-    }
-
-    if (drMax !== undefined) {
-      conditions.push(lte(backlinks.dr, drMax))
-    }
-
-    if (priceMin !== undefined) {
-      conditions.push(gte(backlinks.price, priceMin))
-    }
-
-    if (priceMax !== undefined) {
-      conditions.push(lte(backlinks.price, priceMax))
     }
 
     const whereClause = and(...conditions)

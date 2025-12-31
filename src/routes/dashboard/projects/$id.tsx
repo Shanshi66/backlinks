@@ -56,10 +56,6 @@ const initialFilters: ProjectBacklinksFiltersType = {
   search: '',
   status: '',
   category: '',
-  drMin: '',
-  drMax: '',
-  priceMin: '',
-  priceMax: '',
   sortBy: 'title',
   sortOrder: 'asc',
 }
@@ -183,18 +179,6 @@ function ProjectDetailPage() {
             search: newFilters.search || undefined,
             status: newFilters.status || undefined,
             category: newFilters.category || undefined,
-            drMin: newFilters.drMin
-              ? parseInt(newFilters.drMin, 10)
-              : undefined,
-            drMax: newFilters.drMax
-              ? parseInt(newFilters.drMax, 10)
-              : undefined,
-            priceMin: newFilters.priceMin
-              ? parseFloat(newFilters.priceMin)
-              : undefined,
-            priceMax: newFilters.priceMax
-              ? parseFloat(newFilters.priceMax)
-              : undefined,
             sortBy: newFilters.sortBy,
             sortOrder: newFilters.sortOrder,
           },
