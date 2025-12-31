@@ -1,5 +1,15 @@
-import { createServerFn } from '@tanstack/react-start'
+import { createServerFn, createServerOnlyFn } from '@tanstack/react-start'
 import { useAppSession } from '@/lib/session'
+
+// Server-only function to validate credentials against environment variables
+// This ensures sensitive env vars are never exposed to client bundle
+const validateCredentials = createServerOnlyFn(
+  (email: string, password: string) => {
+    const validEmail = process.env.AUTH_EMAIL
+    const validPassword = process.env.AUTH_PASSWORD
+    return email === validEmail && password === validPassword
+  },
+)
 
 // Login server function
 export const loginFn = createServerFn({ method: 'POST' })
@@ -7,11 +17,8 @@ export const loginFn = createServerFn({ method: 'POST' })
   .handler(async ({ data }) => {
     const { email, password } = data
 
-    // Validate against environment variables
-    const validEmail = process.env.AUTH_EMAIL
-    const validPassword = process.env.AUTH_PASSWORD
-
-    if (email !== validEmail || password !== validPassword) {
+    // Validate credentials using server-only function
+    if (!validateCredentials(email, password)) {
       return { error: 'Invalid email or password' }
     }
 
