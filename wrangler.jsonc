@@ -7,9 +7,9 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "backlinks-db",
-      "database_id": "local",
-      "migrations_dir": "drizzle",
+      "database_name": "backlinks",
+      "database_id": "1caed736-ce03-4071-842f-3928088869b8",
+      "migrations_dir": "src/db/migrations",
     },
   ],
 }

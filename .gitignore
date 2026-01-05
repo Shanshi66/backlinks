@@ -13,3 +13,6 @@ count.txt
 todos.json
 .dev.vars
 coverage
+
+# Localflare generated files
+.localflare/
