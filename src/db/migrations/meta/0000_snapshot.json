@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "ca3df954-3e03-4eee-80e3-678a99ee1f14",
+  "id": "735456a8-b037-446c-bd3d-fd82c129bfb8",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "tables": {
     "backlinks": {
@@ -151,8 +151,12 @@
           "name": "project_backlinks_project_id_projects_id_fk",
           "tableFrom": "project_backlinks",
           "tableTo": "projects",
-          "columnsFrom": ["project_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "project_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -160,8 +164,12 @@
           "name": "project_backlinks_backlink_id_backlinks_id_fk",
           "tableFrom": "project_backlinks",
           "tableTo": "backlinks",
-          "columnsFrom": ["backlink_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "backlink_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
