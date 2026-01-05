@@ -84,7 +84,7 @@ export function BacklinksTable({
                   title={backlink.url}
                 >
                   {truncateUrl(backlink.url)}
-                  <ExternalLinkIcon className="h-3 w-3 flex-shrink-0" />
+                  <ExternalLinkIcon className="h-3 w-3 shrink-0" />
                 </a>
               </TableCell>
               <TableCell className="font-medium">{backlink.title}</TableCell>

@@ -56,3 +56,7 @@
 ## 删除项目后，侧边栏的项目列表不会自动更新
 
 删除项目后，侧边栏的项目列表不会自动更新
+
+## 新增单元测试
+
+使用 vitest 为所有工具类函数增加单元测试，文档请参考 https://developers.cloudflare.com/workers/testing/
