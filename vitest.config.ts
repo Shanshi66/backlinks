@@ -18,7 +18,8 @@ export default defineWorkersConfig(async () => {
       setupFiles: ['./tests/apply-migrations.ts'],
       poolOptions: {
         workers: {
-          wrangler: { configPath: './wrangler.test.jsonc' },
+          main: './tests/test-worker.ts',
+          wrangler: { configPath: './wrangler.jsonc' },
           miniflare: {
             bindings: { TEST_MIGRATIONS: migrations },
           },
