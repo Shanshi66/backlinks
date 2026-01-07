@@ -1,6 +1,12 @@
 import { createServerFn } from '@tanstack/react-start'
 import { env } from 'cloudflare:workers'
 import { and, asc, desc, eq, like, or, sql } from 'drizzle-orm'
+import type {
+  PriceType,
+  ProjectBacklinksSortBy,
+  SortOrder,
+  Status,
+} from '@/types'
 import { backlinks, createDb, projectBacklinks, projects } from '@/db'
 import { useAppSession } from '@/lib/session'
 
@@ -148,10 +154,11 @@ type ProjectBacklinksListParams = {
   page?: number
   limit?: number
   search?: string
-  status?: 'PENDING' | 'SUBMITTED' | 'SKIPPED'
+  status?: Status
   category?: string
-  sortBy?: 'dr' | 'price' | 'title' | 'status' | 'submittedAt'
-  sortOrder?: 'asc' | 'desc'
+  priceType?: PriceType
+  sortBy?: ProjectBacklinksSortBy
+  sortOrder?: SortOrder
 }
 
 // List project backlinks with filters and pagination
@@ -168,6 +175,7 @@ export const listProjectBacklinksFn = createServerFn({ method: 'GET' })
       search,
       status,
       category,
+      priceType,
       sortBy = 'title',
       sortOrder = 'asc',
     } = data
@@ -192,6 +200,10 @@ export const listProjectBacklinksFn = createServerFn({ method: 'GET' })
 
     if (category) {
       conditions.push(eq(backlinks.category, category))
+    }
+
+    if (priceType) {
+      conditions.push(eq(backlinks.priceType, priceType))
     }
 
     const whereClause = and(...conditions)
@@ -235,6 +247,7 @@ export const listProjectBacklinksFn = createServerFn({ method: 'GET' })
           dr: backlinks.dr,
           category: backlinks.category,
           price: backlinks.price,
+          priceType: backlinks.priceType,
         },
       })
       .from(projectBacklinks)
@@ -296,7 +309,7 @@ export const getProjectStatsFn = createServerFn({ method: 'GET' })
 type UpdateStatusInput = {
   projectId: string
   backlinkId: string
-  status: 'PENDING' | 'SUBMITTED' | 'SKIPPED'
+  status: Status
   submittedUrl?: string | null
 }
 

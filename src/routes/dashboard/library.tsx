@@ -3,7 +3,8 @@ import { createFileRoute } from '@tanstack/react-router'
 import { useServerFn } from '@tanstack/react-start'
 import { toast } from 'sonner'
 import { PlusIcon } from 'lucide-react'
-import type { Backlink } from '@/db/schema'
+import type { Backlink, PriceType } from '@/types'
+import type { BacklinksFiltersType } from '@/components/backlinks/BacklinksFilters'
 import { usePageHeader } from '@/components/dashboard/PageHeaderContext'
 import { Button } from '@/components/ui/button'
 import { Pagination } from '@/components/ui/pagination'
@@ -31,16 +32,10 @@ export const Route = createFileRoute('/dashboard/library')({
   },
 })
 
-type Filters = {
-  search: string
-  category: string
-  sortBy: 'dr' | 'price' | 'createdAt' | 'title'
-  sortOrder: 'asc' | 'desc'
-}
-
-const initialFilters: Filters = {
+const initialFilters: BacklinksFiltersType = {
   search: '',
-  category: '',
+  category: undefined,
+  priceType: undefined,
   sortBy: 'createdAt',
   sortOrder: 'desc',
 }
@@ -56,7 +51,7 @@ function LibraryPage() {
   const [page, setPage] = useState(initialData.page)
   const [totalPages, setTotalPages] = useState(initialData.totalPages)
   const [categories, setCategories] = useState(initialCategories)
-  const [filters, setFilters] = useState<Filters>(initialFilters)
+  const [filters, setFilters] = useState<BacklinksFiltersType>(initialFilters)
   const [isLoading, setIsLoading] = useState(false)
 
   // Dialog state
@@ -91,6 +86,7 @@ function LibraryPage() {
             limit: 20,
             search: newFilters.search || undefined,
             category: newFilters.category || undefined,
+            priceType: newFilters.priceType || undefined,
             sortBy: newFilters.sortBy,
             sortOrder: newFilters.sortOrder,
           },
@@ -111,7 +107,7 @@ function LibraryPage() {
 
   // Handle filter changes with debounce for search
   const handleFiltersChange = useCallback(
-    (newFilters: Filters) => {
+    (newFilters: BacklinksFiltersType) => {
       setFilters(newFilters)
       // Reset to page 1 when filters change
       fetchBacklinks(1, newFilters)
@@ -164,6 +160,7 @@ function LibraryPage() {
     dr?: number | null
     category?: string | null
     price?: number | null
+    priceType: PriceType
     notes?: string | null
   }) => {
     setIsFormLoading(true)

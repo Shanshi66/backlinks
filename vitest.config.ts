@@ -6,8 +6,8 @@ import {
 import tsconfigPaths from 'vite-tsconfig-paths'
 
 export default defineWorkersConfig(async () => {
-  // Read all migrations in the `drizzle` directory
-  const migrationsPath = path.join(__dirname, 'drizzle')
+  // Read all migrations in the `src/db/migrations` directory
+  const migrationsPath = path.join(__dirname, 'src/db/migrations')
   const migrations = await readD1Migrations(migrationsPath)
 
   return {

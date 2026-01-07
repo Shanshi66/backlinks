@@ -1,13 +1,8 @@
 import { env } from 'cloudflare:test'
 import { and, asc, eq, sql } from 'drizzle-orm'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import {
-  backlinks,
-  createDb,
-  projectBacklinks,
-  projects,
-  type Database,
-} from '@/db'
+import type { Database } from '@/db'
+import { backlinks, createDb, projectBacklinks, projects } from '@/db'
 
 /**
  * Projects CRUD tests
@@ -87,6 +82,7 @@ describe('Projects Database Operations', () => {
           id: backlink1Id,
           url: 'https://site1.com',
           title: 'Site 1',
+          priceType: 'Free',
           createdAt: now,
           updatedAt: now,
         },
@@ -94,6 +90,7 @@ describe('Projects Database Operations', () => {
           id: backlink2Id,
           url: 'https://site2.com',
           title: 'Site 2',
+          priceType: 'Free',
           createdAt: now,
           updatedAt: now,
         },
@@ -248,6 +245,7 @@ describe('Projects Database Operations', () => {
         id: backlinkId,
         url: 'https://cascade.com',
         title: 'Cascade Test',
+        priceType: 'Free',
         createdAt: now,
         updatedAt: now,
       })
@@ -294,6 +292,7 @@ describe('Projects Database Operations', () => {
         title: 'Example',
         dr: 50,
         category: 'tech',
+        priceType: 'Free',
         createdAt: now,
         updatedAt: now,
       })
@@ -344,6 +343,7 @@ describe('Projects Database Operations', () => {
         id: backlinkId,
         url: 'https://example.com',
         title: 'Example',
+        priceType: 'Free',
         createdAt: now,
         updatedAt: now,
       })
@@ -413,6 +413,7 @@ describe('Projects Database Operations', () => {
           id: blId,
           url: `https://${blId}.com`,
           title: `Site ${blId}`,
+          priceType: 'Free',
           createdAt: now,
           updatedAt: now,
         })
@@ -497,6 +498,7 @@ describe('Projects Database Operations', () => {
           id: blId,
           url: `https://${blId}.com`,
           title: `Site ${blId}`,
+          priceType: 'Free',
           createdAt: now,
           updatedAt: now,
         })

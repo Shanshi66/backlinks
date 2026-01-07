@@ -1,13 +1,8 @@
 import { env } from 'cloudflare:test'
 import { eq, sql } from 'drizzle-orm'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import {
-  backlinks,
-  createDb,
-  projectBacklinks,
-  projects,
-  type Database,
-} from '@/db'
+import type { Database } from '@/db'
+import { backlinks, createDb, projectBacklinks, projects } from '@/db'
 
 /**
  * Backlinks CRUD tests
@@ -47,6 +42,7 @@ describe('Backlinks Database Operations', () => {
         dr: 50,
         category: 'tech',
         price: 99.99,
+        priceType: 'Paid',
         notes: 'Test notes',
         createdAt: now,
         updatedAt: now,
@@ -77,6 +73,7 @@ describe('Backlinks Database Operations', () => {
         id,
         url: 'https://minimal.com',
         title: 'Minimal',
+        priceType: 'Free',
         createdAt: now,
         updatedAt: now,
       })
@@ -109,6 +106,7 @@ describe('Backlinks Database Operations', () => {
         id: backlinkId,
         url: 'https://example.com',
         title: 'Example',
+        priceType: 'Free',
         createdAt: now,
         updatedAt: now,
       })
@@ -146,6 +144,7 @@ describe('Backlinks Database Operations', () => {
           id: crypto.randomUUID(),
           url: 'https://site1.com',
           title: 'Site 1',
+          priceType: 'Free',
           createdAt: now,
           updatedAt: now,
         },
@@ -153,6 +152,7 @@ describe('Backlinks Database Operations', () => {
           id: crypto.randomUUID(),
           url: 'https://site2.com',
           title: 'Site 2',
+          priceType: 'Free',
           createdAt: now,
           updatedAt: now,
         },
@@ -171,6 +171,7 @@ describe('Backlinks Database Operations', () => {
         id,
         url: 'https://single.com',
         title: 'Single Site',
+        priceType: 'Free',
         createdAt: now,
         updatedAt: now,
       })
@@ -193,6 +194,7 @@ describe('Backlinks Database Operations', () => {
           url: 'https://tech1.com',
           title: 'Tech 1',
           category: 'tech',
+          priceType: 'Free',
           createdAt: now,
           updatedAt: now,
         },
@@ -201,6 +203,7 @@ describe('Backlinks Database Operations', () => {
           url: 'https://finance1.com',
           title: 'Finance 1',
           category: 'finance',
+          priceType: 'Free',
           createdAt: now,
           updatedAt: now,
         },
@@ -224,6 +227,7 @@ describe('Backlinks Database Operations', () => {
           url: 'https://tech1.com',
           title: 'Tech 1',
           category: 'tech',
+          priceType: 'Free',
           createdAt: now,
           updatedAt: now,
         },
@@ -232,6 +236,7 @@ describe('Backlinks Database Operations', () => {
           url: 'https://tech2.com',
           title: 'Tech 2',
           category: 'tech',
+          priceType: 'Free',
           createdAt: now,
           updatedAt: now,
         },
@@ -240,6 +245,7 @@ describe('Backlinks Database Operations', () => {
           url: 'https://finance1.com',
           title: 'Finance 1',
           category: 'finance',
+          priceType: 'Free',
           createdAt: now,
           updatedAt: now,
         },
@@ -270,6 +276,7 @@ describe('Backlinks Database Operations', () => {
         url: 'https://old.com',
         title: 'Old Title',
         dr: 30,
+        priceType: 'Free',
         createdAt: now,
         updatedAt: now,
       })
@@ -306,6 +313,7 @@ describe('Backlinks Database Operations', () => {
         id,
         url: 'https://delete.com',
         title: 'To Delete',
+        priceType: 'Free',
         createdAt: now,
         updatedAt: now,
       })
@@ -338,6 +346,7 @@ describe('Backlinks Database Operations', () => {
         id: backlinkId,
         url: 'https://cascade.com',
         title: 'Cascade Test',
+        priceType: 'Free',
         createdAt: now,
         updatedAt: now,
       })
@@ -375,6 +384,7 @@ describe('Backlinks Database Operations', () => {
         id: backlinkId,
         url: 'https://count.com',
         title: 'Count Test',
+        priceType: 'Free',
         createdAt: now,
         updatedAt: now,
       })

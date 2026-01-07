@@ -60,3 +60,11 @@
 ## 新增单元测试
 
 使用 vitest 为所有工具类函数增加单元测试，文档请参考 https://developers.cloudflare.com/workers/testing/
+
+## 增加 priceType 字段
+
+增加 priceType 字段，为枚举类型，包括：Free、Mixed、Paid。需要把这个字段添加到筛选栏中，列表展示也需要这个字段。
+
+## 使用 tanstack form 和 table
+
+使用 tanstack form 和 table 替换目前的 form 和 table 组件，使用 ref mcp 查看文档

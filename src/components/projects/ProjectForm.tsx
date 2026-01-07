@@ -1,5 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
+import { useForm } from '@tanstack/react-form'
 import type { Project } from '@/db/schema'
+import { projectFormSchema } from '@/schemas'
 import {
   Dialog,
   DialogContent,
@@ -11,22 +13,12 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 
-type ProjectFormData = {
-  name: string
-  domain: string
-}
-
 type Props = {
   open: boolean
   onOpenChange: (open: boolean) => void
   onSubmit: (data: { name: string; domain?: string | null }) => Promise<void>
   project?: Project | null
   isLoading?: boolean
-}
-
-const initialFormData: ProjectFormData = {
-  name: '',
-  domain: '',
 }
 
 export function ProjectForm({
@@ -36,74 +28,45 @@ export function ProjectForm({
   project,
   isLoading = false,
 }: Props) {
-  const [formData, setFormData] = useState<ProjectFormData>(initialFormData)
-  const [errors, setErrors] = useState<Partial<ProjectFormData>>({})
-
   const isEditing = !!project
 
+  const form = useForm({
+    defaultValues: {
+      name: '',
+      domain: '',
+    },
+    onSubmit: async ({ value }) => {
+      const parsed = projectFormSchema.parse(value)
+      await onSubmit({
+        name: parsed.name,
+        domain: parsed.domain || null,
+      })
+    },
+  })
+
+  // Reset form when dialog opens/closes or project changes
   useEffect(() => {
     if (open) {
       if (project) {
-        setFormData({
-          name: project.name,
-          domain: project.domain ?? '',
-        })
+        form.reset()
+        form.setFieldValue('name', project.name)
+        form.setFieldValue('domain', project.domain ?? '')
       } else {
-        setFormData(initialFormData)
-      }
-      setErrors({})
-    }
-  }, [open, project])
-
-  const validateForm = (): boolean => {
-    const newErrors: Partial<ProjectFormData> = {}
-
-    // Name validation
-    if (!formData.name.trim()) {
-      newErrors.name = 'Project name is required'
-    } else if (formData.name.length > 100) {
-      newErrors.name = 'Project name must be 100 characters or less'
-    }
-
-    // Domain validation (optional but must be valid if provided)
-    if (formData.domain.trim()) {
-      // Simple domain validation - should match common domain patterns
-      const domainPattern =
-        /^([a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,}$/
-      if (!domainPattern.test(formData.domain.trim())) {
-        newErrors.domain = 'Please enter a valid domain (e.g., example.com)'
+        form.reset()
       }
     }
+  }, [open, project, form])
 
-    setErrors(newErrors)
-    return Object.keys(newErrors).length === 0
-  }
-
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleFormSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-
-    if (!validateForm()) {
-      return
-    }
-
-    await onSubmit({
-      name: formData.name.trim(),
-      domain: formData.domain.trim() || null,
-    })
-  }
-
-  const handleChange = (field: keyof ProjectFormData, value: string) => {
-    setFormData((prev) => ({ ...prev, [field]: value }))
-    // Clear error when user starts typing
-    if (errors[field]) {
-      setErrors((prev) => ({ ...prev, [field]: undefined }))
-    }
+    e.stopPropagation()
+    form.handleSubmit()
   }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[400px]">
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={handleFormSubmit}>
           <DialogHeader>
             <DialogTitle>
               {isEditing ? 'Edit Project' : 'New Project'}
@@ -112,40 +75,77 @@ export function ProjectForm({
 
           <div className="grid gap-4 py-4">
             {/* Name */}
-            <div className="grid gap-2">
-              <Label htmlFor="name">
-                Project Name <span className="text-destructive">*</span>
-              </Label>
-              <Input
-                id="name"
-                placeholder="My Website"
-                value={formData.name}
-                onChange={(e) => handleChange('name', e.target.value)}
-                aria-invalid={!!errors.name}
-                autoFocus
-              />
-              {errors.name && (
-                <p className="text-sm text-destructive">{errors.name}</p>
+            <form.Field
+              name="name"
+              validators={{
+                onBlur: ({ value }) => {
+                  if (!value.trim()) return 'Project name is required'
+                  if (value.length > 100)
+                    return 'Project name must be 100 characters or less'
+                  return undefined
+                },
+              }}
+            >
+              {(field) => (
+                <div className="grid gap-2">
+                  <Label htmlFor="name">
+                    Project Name <span className="text-destructive">*</span>
+                  </Label>
+                  <Input
+                    id="name"
+                    placeholder="My Website"
+                    value={field.state.value}
+                    onChange={(e) => field.handleChange(e.target.value)}
+                    onBlur={field.handleBlur}
+                    aria-invalid={field.state.meta.errors.length > 0}
+                    autoFocus
+                  />
+                  {field.state.meta.errors.length > 0 && (
+                    <p className="text-sm text-destructive">
+                      {field.state.meta.errors.join(', ')}
+                    </p>
+                  )}
+                </div>
               )}
-            </div>
+            </form.Field>
 
             {/* Domain */}
-            <div className="grid gap-2">
-              <Label htmlFor="domain">Website Domain</Label>
-              <Input
-                id="domain"
-                placeholder="example.com"
-                value={formData.domain}
-                onChange={(e) => handleChange('domain', e.target.value)}
-                aria-invalid={!!errors.domain}
-              />
-              {errors.domain && (
-                <p className="text-sm text-destructive">{errors.domain}</p>
+            <form.Field
+              name="domain"
+              validators={{
+                onBlur: ({ value }) => {
+                  if (!value.trim()) return undefined
+                  const domainPattern =
+                    /^([a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,}$/
+                  if (!domainPattern.test(value.trim())) {
+                    return 'Please enter a valid domain (e.g., example.com)'
+                  }
+                  return undefined
+                },
+              }}
+            >
+              {(field) => (
+                <div className="grid gap-2">
+                  <Label htmlFor="domain">Website Domain</Label>
+                  <Input
+                    id="domain"
+                    placeholder="example.com"
+                    value={field.state.value}
+                    onChange={(e) => field.handleChange(e.target.value)}
+                    onBlur={field.handleBlur}
+                    aria-invalid={field.state.meta.errors.length > 0}
+                  />
+                  {field.state.meta.errors.length > 0 && (
+                    <p className="text-sm text-destructive">
+                      {field.state.meta.errors.join(', ')}
+                    </p>
+                  )}
+                  <p className="text-muted-foreground text-xs">
+                    Optional. Enter without http:// or https://
+                  </p>
+                </div>
               )}
-              <p className="text-muted-foreground text-xs">
-                Optional. Enter without http:// or https://
-              </p>
-            </div>
+            </form.Field>
           </div>
 
           <DialogFooter>
@@ -157,13 +157,22 @@ export function ProjectForm({
             >
               Cancel
             </Button>
-            <Button type="submit" disabled={isLoading}>
-              {isLoading
-                ? 'Saving...'
-                : isEditing
-                  ? 'Save Changes'
-                  : 'Create Project'}
-            </Button>
+            <form.Subscribe
+              selector={(state) => [state.isSubmitting, state.canSubmit]}
+            >
+              {([isSubmitting, canSubmit]) => (
+                <Button
+                  type="submit"
+                  disabled={isLoading || isSubmitting || !canSubmit}
+                >
+                  {isLoading || isSubmitting
+                    ? 'Saving...'
+                    : isEditing
+                      ? 'Save Changes'
+                      : 'Create Project'}
+                </Button>
+              )}
+            </form.Subscribe>
           </DialogFooter>
         </form>
       </DialogContent>

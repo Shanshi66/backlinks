@@ -1,0 +1,109 @@
+import { z } from 'zod'
+
+// ============================================
+// Backlink Form Schema
+// ============================================
+export const backlinkFormSchema = z.object({
+  url: z.url({ message: 'Please enter a valid URL' }),
+  title: z
+    .string()
+    .min(1, 'Title is required')
+    .max(200, 'Title must be 200 characters or less'),
+  dr: z
+    .union([z.string(), z.number(), z.null()])
+    .transform((val) => {
+      if (val === null || val === '') return null
+      const num = typeof val === 'string' ? parseInt(val, 10) : val
+      return isNaN(num) ? null : num
+    })
+    .pipe(
+      z
+        .number()
+        .min(0, 'DR must be at least 0')
+        .max(100, 'DR must be at most 100')
+        .nullable(),
+    )
+    .optional(),
+  category: z
+    .string()
+    .max(50, 'Category must be 50 characters or less')
+    .optional()
+    .transform((val) => val?.trim() || null),
+  price: z
+    .union([z.string(), z.number(), z.null()])
+    .transform((val) => {
+      if (val === null || val === '') return null
+      const num = typeof val === 'string' ? parseFloat(val) : val
+      return isNaN(num) ? null : num
+    })
+    .pipe(z.number().min(0, 'Price must be non-negative').nullable())
+    .optional(),
+  priceType: z.enum(['Free', 'Mixed', 'Paid'], {
+    message: 'Price type is required',
+  }),
+  notes: z
+    .string()
+    .optional()
+    .transform((val) => val?.trim() || null),
+})
+
+export type BacklinkFormValues = z.infer<typeof backlinkFormSchema>
+
+// ============================================
+// Project Form Schema
+// ============================================
+export const projectFormSchema = z.object({
+  name: z
+    .string()
+    .min(1, 'Project name is required')
+    .max(100, 'Project name must be 100 characters or less'),
+  domain: z
+    .string()
+    .optional()
+    .transform((val) => val?.trim() || '')
+    .pipe(
+      z
+        .string()
+        .refine(
+          (val) =>
+            val === '' ||
+            /^([a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,}$/.test(
+              val,
+            ),
+          'Please enter a valid domain (e.g., example.com)',
+        ),
+    ),
+})
+
+export type ProjectFormValues = z.infer<typeof projectFormSchema>
+
+// ============================================
+// Backlinks Filter Schema
+// ============================================
+export const backlinksFiltersSchema = z.object({
+  search: z.string().default(''),
+  category: z.string().optional(),
+  priceType: z.enum(['Free', 'Mixed', 'Paid']).optional(),
+  sortBy: z.enum(['dr', 'price', 'createdAt', 'title']).default('createdAt'),
+  sortOrder: z.enum(['asc', 'desc']).default('desc'),
+})
+
+export type BacklinksFiltersValues = z.infer<typeof backlinksFiltersSchema>
+
+// ============================================
+// Project Backlinks Filter Schema
+// ============================================
+export const projectBacklinksFiltersSchema = z.object({
+  search: z.string().default(''),
+  status: z.enum(['PENDING', 'SUBMITTED', 'SKIPPED']).optional(),
+  category: z.string().optional(),
+  priceType: z.enum(['Free', 'Mixed', 'Paid']).optional(),
+  sortBy: z
+    .enum(['dr', 'price', 'title', 'status', 'submittedAt'])
+    .default('title'),
+  sortOrder: z.enum(['asc', 'desc']).default('asc'),
+})
+
+export type ProjectBacklinksFiltersValues = z.infer<
+  typeof projectBacklinksFiltersSchema
+>

@@ -2,8 +2,8 @@ import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useCallback, useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { Settings, Trash2 } from 'lucide-react'
-import type { Project } from '@/db/schema'
 import type { ProjectBacklinksFiltersType } from '@/components/projects/ProjectBacklinksFilters'
+import type { PriceType, Project, Status } from '@/types'
 import { Button } from '@/components/ui/button'
 import { Pagination } from '@/components/ui/pagination'
 import { ProjectForm } from '@/components/projects/ProjectForm'
@@ -28,11 +28,11 @@ export const Route = createFileRoute('/dashboard/projects/$id')({
   component: ProjectDetailPage,
 })
 
-type ProjectBacklink = {
+type ProjectBacklinkItem = {
   id: string
   projectId: string
   backlinkId: string
-  status: 'PENDING' | 'SUBMITTED' | 'SKIPPED'
+  status: Status
   submittedAt: string | null
   submittedUrl: string | null
   backlink: {
@@ -42,6 +42,7 @@ type ProjectBacklink = {
     dr: number | null
     category: string | null
     price: number | null
+    priceType: PriceType
   }
 }
 
@@ -54,8 +55,9 @@ type Stats = {
 
 const initialFilters: ProjectBacklinksFiltersType = {
   search: '',
-  status: '',
-  category: '',
+  status: undefined,
+  category: undefined,
+  priceType: undefined,
   sortBy: 'title',
   sortOrder: 'asc',
 }
@@ -71,7 +73,7 @@ function ProjectDetailPage() {
   const [isProjectLoading, setIsProjectLoading] = useState(true)
 
   // Backlinks state
-  const [backlinks, setBacklinks] = useState<Array<ProjectBacklink>>([])
+  const [backlinks, setBacklinks] = useState<Array<ProjectBacklinkItem>>([])
   const [stats, setStats] = useState<Stats>({
     total: 0,
     pending: 0,
@@ -179,11 +181,12 @@ function ProjectDetailPage() {
             search: newFilters.search || undefined,
             status: newFilters.status || undefined,
             category: newFilters.category || undefined,
+            priceType: newFilters.priceType || undefined,
             sortBy: newFilters.sortBy,
             sortOrder: newFilters.sortOrder,
           },
         })
-        setBacklinks(result.items as Array<ProjectBacklink>)
+        setBacklinks(result.items as Array<ProjectBacklinkItem>)
         setPage(result.page)
         setTotalPages(result.totalPages)
       } catch {
@@ -230,10 +233,7 @@ function ProjectDetailPage() {
   )
 
   // Handle status change
-  const handleStatusChange = async (
-    backlinkId: string,
-    status: 'PENDING' | 'SUBMITTED' | 'SKIPPED',
-  ) => {
+  const handleStatusChange = async (backlinkId: string, status: Status) => {
     setUpdatingBacklinkId(backlinkId)
     try {
       await updateProjectBacklinkStatusFn({

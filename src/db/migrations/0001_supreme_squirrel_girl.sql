@@ -1,0 +1,1 @@
+ALTER TABLE `backlinks` ADD `price_type` text NOT NULL;

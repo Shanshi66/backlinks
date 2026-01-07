@@ -7,4 +7,9 @@ export default [
   {
     ignores: ['*.config.js'],
   },
+  {
+    rules: {
+      '@typescript-eslint/no-deprecated': 'error',
+    },
+  },
 ]

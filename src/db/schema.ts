@@ -9,6 +9,7 @@ export const backlinks = sqliteTable('backlinks', {
   dr: integer('dr'), // Domain Rating 0-100
   category: text('category'),
   price: real('price'),
+  priceType: text('price_type', { enum: ['Free', 'Mixed', 'Paid'] }).notNull(),
   notes: text('notes'),
   createdAt: text('created_at')
     .notNull()

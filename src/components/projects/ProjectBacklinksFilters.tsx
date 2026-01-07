@@ -1,4 +1,12 @@
+import { useEffect } from 'react'
+import { useForm } from '@tanstack/react-form'
 import { XIcon } from 'lucide-react'
+import type {
+  PriceType,
+  ProjectBacklinksSortBy,
+  SortOrder,
+  Status,
+} from '@/types'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import {
@@ -9,15 +17,12 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 
-type SortBy = 'dr' | 'price' | 'title' | 'status' | 'submittedAt'
-type SortOrder = 'asc' | 'desc'
-type Status = '' | 'PENDING' | 'SUBMITTED' | 'SKIPPED'
-
 export type ProjectBacklinksFiltersType = {
   search: string
-  status: Status
-  category: string
-  sortBy: SortBy
+  status?: Status
+  category?: string
+  priceType?: PriceType
+  sortBy: ProjectBacklinksSortBy
   sortOrder: SortOrder
 }
 
@@ -27,32 +32,57 @@ type Props = {
   categories: Array<string>
 }
 
+const defaultFilters: ProjectBacklinksFiltersType = {
+  search: '',
+  status: undefined,
+  category: undefined,
+  priceType: undefined,
+  sortBy: 'title',
+  sortOrder: 'asc',
+}
+
 export function ProjectBacklinksFilters({
   filters,
   onFiltersChange,
   categories,
 }: Props) {
-  const handleChange = <TKey extends keyof ProjectBacklinksFiltersType>(
-    key: TKey,
-    value: ProjectBacklinksFiltersType[TKey],
-  ) => {
-    onFiltersChange({ ...filters, [key]: value })
-  }
+  const form = useForm({
+    defaultValues: {
+      search: filters.search,
+      status: filters.status || 'all',
+      category: filters.category || 'all',
+      priceType: filters.priceType || 'all',
+      sortBy: filters.sortBy,
+      sortOrder: filters.sortOrder,
+    },
+  })
+
+  // Sync external filter changes to form
+  useEffect(() => {
+    form.setFieldValue('search', filters.search)
+    form.setFieldValue('status', filters.status || 'all')
+    form.setFieldValue('category', filters.category || 'all')
+    form.setFieldValue('priceType', filters.priceType || 'all')
+    form.setFieldValue('sortBy', filters.sortBy)
+    form.setFieldValue('sortOrder', filters.sortOrder)
+  }, [filters, form])
 
   const handleReset = () => {
-    onFiltersChange({
-      search: '',
-      status: '',
-      category: '',
-      sortBy: 'title',
-      sortOrder: 'asc',
-    })
+    form.reset()
+    form.setFieldValue('search', '')
+    form.setFieldValue('status', 'all')
+    form.setFieldValue('category', 'all')
+    form.setFieldValue('priceType', 'all')
+    form.setFieldValue('sortBy', 'title')
+    form.setFieldValue('sortOrder', 'asc')
+    onFiltersChange(defaultFilters)
   }
 
   const hasActiveFilters =
     filters.search ||
-    filters.status ||
-    filters.category ||
+    filters.status !== undefined ||
+    filters.category !== undefined ||
+    filters.priceType !== undefined ||
     filters.sortBy !== 'title' ||
     filters.sortOrder !== 'asc'
 
@@ -61,46 +91,65 @@ export function ProjectBacklinksFilters({
       {/* Search and Sort Row */}
       <div className="flex flex-wrap items-center gap-4">
         <div className="min-w-[200px] flex-1">
-          <Input
-            type="search"
-            placeholder="Search by URL or title..."
-            value={filters.search}
-            onChange={(e) => handleChange('search', e.target.value)}
-          />
+          <form.Field name="search">
+            {(field) => (
+              <Input
+                type="search"
+                placeholder="Search by URL or title..."
+                value={field.state.value}
+                onChange={(e) => {
+                  field.handleChange(e.target.value)
+                  onFiltersChange({ ...filters, search: e.target.value })
+                }}
+              />
+            )}
+          </form.Field>
         </div>
 
         <div className="flex items-center gap-2">
           <span className="text-sm text-muted-foreground">Sort by:</span>
-          <Select
-            value={filters.sortBy}
-            onValueChange={(value: SortBy) => handleChange('sortBy', value)}
-          >
-            <SelectTrigger className="w-[130px]">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="title">Title</SelectItem>
-              <SelectItem value="status">Status</SelectItem>
-              <SelectItem value="submittedAt">Submitted</SelectItem>
-              <SelectItem value="dr">DR</SelectItem>
-              <SelectItem value="price">Price</SelectItem>
-            </SelectContent>
-          </Select>
+          <form.Field name="sortBy">
+            {(field) => (
+              <Select
+                value={field.state.value}
+                onValueChange={(value: ProjectBacklinksSortBy) => {
+                  field.handleChange(value)
+                  onFiltersChange({ ...filters, sortBy: value })
+                }}
+              >
+                <SelectTrigger className="w-[130px]">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="title">Title</SelectItem>
+                  <SelectItem value="status">Status</SelectItem>
+                  <SelectItem value="submittedAt">Submitted</SelectItem>
+                  <SelectItem value="dr">DR</SelectItem>
+                  <SelectItem value="price">Price</SelectItem>
+                </SelectContent>
+              </Select>
+            )}
+          </form.Field>
 
-          <Select
-            value={filters.sortOrder}
-            onValueChange={(value: SortOrder) =>
-              handleChange('sortOrder', value)
-            }
-          >
-            <SelectTrigger className="w-[100px]">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="asc">Asc</SelectItem>
-              <SelectItem value="desc">Desc</SelectItem>
-            </SelectContent>
-          </Select>
+          <form.Field name="sortOrder">
+            {(field) => (
+              <Select
+                value={field.state.value}
+                onValueChange={(value: SortOrder) => {
+                  field.handleChange(value)
+                  onFiltersChange({ ...filters, sortOrder: value })
+                }}
+              >
+                <SelectTrigger className="w-[100px]">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="asc">Asc</SelectItem>
+                  <SelectItem value="desc">Desc</SelectItem>
+                </SelectContent>
+              </Select>
+            )}
+          </form.Field>
         </div>
       </div>
 
@@ -109,45 +158,91 @@ export function ProjectBacklinksFilters({
         {/* Status */}
         <div className="flex items-center gap-2">
           <span className="text-sm text-muted-foreground">Status:</span>
-          <Select
-            value={filters.status || 'all'}
-            onValueChange={(value) =>
-              handleChange('status', value === 'all' ? '' : (value as Status))
-            }
-          >
-            <SelectTrigger className="w-[130px]">
-              <SelectValue placeholder="All" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All</SelectItem>
-              <SelectItem value="PENDING">Pending</SelectItem>
-              <SelectItem value="SUBMITTED">Submitted</SelectItem>
-              <SelectItem value="SKIPPED">Skipped</SelectItem>
-            </SelectContent>
-          </Select>
+          <form.Field name="status">
+            {(field) => (
+              <Select
+                value={field.state.value}
+                onValueChange={(value) => {
+                  field.handleChange(value)
+                  onFiltersChange({
+                    ...filters,
+                    status: value === 'all' ? undefined : (value as Status),
+                  })
+                }}
+              >
+                <SelectTrigger className="w-[130px]">
+                  <SelectValue placeholder="All" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All</SelectItem>
+                  <SelectItem value="PENDING">Pending</SelectItem>
+                  <SelectItem value="SUBMITTED">Submitted</SelectItem>
+                  <SelectItem value="SKIPPED">Skipped</SelectItem>
+                </SelectContent>
+              </Select>
+            )}
+          </form.Field>
         </div>
 
         {/* Category */}
         <div className="flex items-center gap-2">
           <span className="text-sm text-muted-foreground">Category:</span>
-          <Select
-            value={filters.category || 'all'}
-            onValueChange={(value) =>
-              handleChange('category', value === 'all' ? '' : value)
-            }
-          >
-            <SelectTrigger className="w-[150px]">
-              <SelectValue placeholder="All" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All</SelectItem>
-              {categories.map((cat) => (
-                <SelectItem key={cat} value={cat}>
-                  {cat}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <form.Field name="category">
+            {(field) => (
+              <Select
+                value={field.state.value}
+                onValueChange={(value) => {
+                  field.handleChange(value)
+                  onFiltersChange({
+                    ...filters,
+                    category: value === 'all' ? undefined : value,
+                  })
+                }}
+              >
+                <SelectTrigger className="w-[150px]">
+                  <SelectValue placeholder="All" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All</SelectItem>
+                  {categories.map((cat) => (
+                    <SelectItem key={cat} value={cat}>
+                      {cat}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
+          </form.Field>
+        </div>
+
+        {/* Price Type */}
+        <div className="flex items-center gap-2">
+          <span className="text-sm text-muted-foreground">Price Type:</span>
+          <form.Field name="priceType">
+            {(field) => (
+              <Select
+                value={field.state.value}
+                onValueChange={(value) => {
+                  field.handleChange(value)
+                  onFiltersChange({
+                    ...filters,
+                    priceType:
+                      value === 'all' ? undefined : (value as PriceType),
+                  })
+                }}
+              >
+                <SelectTrigger className="w-[120px]">
+                  <SelectValue placeholder="All" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All</SelectItem>
+                  <SelectItem value="Free">Free</SelectItem>
+                  <SelectItem value="Mixed">Mixed</SelectItem>
+                  <SelectItem value="Paid">Paid</SelectItem>
+                </SelectContent>
+              </Select>
+            )}
+          </form.Field>
         </div>
 
         {/* Reset Button */}

@@ -1,6 +1,7 @@
 import { createServerFn } from '@tanstack/react-start'
 import { env } from 'cloudflare:workers'
 import { and, asc, desc, eq, gte, like, lte, or, sql } from 'drizzle-orm'
+import type { BacklinksSortBy, PriceType, SortOrder } from '@/types'
 import { backlinks, createDb, projectBacklinks, projects } from '@/db'
 import { useAppSession } from '@/lib/session'
 
@@ -19,12 +20,13 @@ type BacklinksListParams = {
   limit?: number
   search?: string
   category?: string
+  priceType?: PriceType
   drMin?: number
   drMax?: number
   priceMin?: number
   priceMax?: number
-  sortBy?: 'dr' | 'price' | 'createdAt' | 'title'
-  sortOrder?: 'asc' | 'desc'
+  sortBy?: BacklinksSortBy
+  sortOrder?: SortOrder
 }
 
 // Type for backlink input
@@ -34,6 +36,7 @@ type BacklinkInput = {
   dr?: number | null
   category?: string | null
   price?: number | null
+  priceType: PriceType
   notes?: string | null
 }
 
@@ -49,6 +52,7 @@ export const listBacklinksFn = createServerFn({ method: 'GET' })
       limit = 20,
       search,
       category,
+      priceType,
       drMin,
       drMax,
       priceMin,
@@ -73,6 +77,10 @@ export const listBacklinksFn = createServerFn({ method: 'GET' })
 
     if (category) {
       conditions.push(eq(backlinks.category, category))
+    }
+
+    if (priceType) {
+      conditions.push(eq(backlinks.priceType, priceType))
     }
 
     if (drMin !== undefined) {
@@ -182,6 +190,7 @@ export const createBacklinkFn = createServerFn({ method: 'POST' })
       dr: data.dr ?? null,
       category: data.category ?? null,
       price: data.price ?? null,
+      priceType: data.priceType,
       notes: data.notes ?? null,
       createdAt: now,
       updatedAt: now,
@@ -223,6 +232,7 @@ export const updateBacklinkFn = createServerFn({ method: 'POST' })
         dr: updateData.dr ?? null,
         category: updateData.category ?? null,
         price: updateData.price ?? null,
+        priceType: updateData.priceType,
         notes: updateData.notes ?? null,
         updatedAt: new Date().toISOString(),
       })
