@@ -215,6 +215,7 @@ export function ProjectBacklinksFilters({
                   <SelectItem value="status">Status</SelectItem>
                   <SelectItem value="submittedAt">Submitted</SelectItem>
                   <SelectItem value="dr">DR</SelectItem>
+                  <SelectItem value="traffic">Traffic</SelectItem>
                   <SelectItem value="price">Price</SelectItem>
                 </SelectContent>
               </Select>

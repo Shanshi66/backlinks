@@ -174,6 +174,7 @@ export function BacklinksFilters({
                   <SelectItem value="createdAt">Date Added</SelectItem>
                   <SelectItem value="title">Title</SelectItem>
                   <SelectItem value="dr">DR</SelectItem>
+                  <SelectItem value="traffic">Traffic</SelectItem>
                   <SelectItem value="price">Price</SelectItem>
                 </SelectContent>
               </Select>

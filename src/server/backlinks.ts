@@ -34,6 +34,7 @@ type BacklinkInput = {
   url: string
   title: string
   dr?: number | null
+  traffic?: number | null
   category?: string | null
   price?: number | null
   priceType: PriceType
@@ -107,6 +108,7 @@ export const listBacklinksFn = createServerFn({ method: 'GET' })
       price: backlinks.price,
       createdAt: backlinks.createdAt,
       title: backlinks.title,
+      traffic: backlinks.traffic,
     }[sortBy]
 
     const orderFn = sortOrder === 'asc' ? asc : desc
@@ -188,6 +190,7 @@ export const createBacklinkFn = createServerFn({ method: 'POST' })
       url: data.url,
       title: data.title,
       dr: data.dr ?? null,
+      traffic: data.traffic ?? 0,
       category: data.category ?? null,
       price: data.price ?? null,
       priceType: data.priceType,
@@ -230,6 +233,7 @@ export const updateBacklinkFn = createServerFn({ method: 'POST' })
         url: updateData.url,
         title: updateData.title,
         dr: updateData.dr ?? null,
+        traffic: updateData.traffic ?? 0,
         category: updateData.category ?? null,
         price: updateData.price ?? null,
         priceType: updateData.priceType,

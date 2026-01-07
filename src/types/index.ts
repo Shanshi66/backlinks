@@ -22,13 +22,14 @@ export type SortOrder = 'asc' | 'desc'
 // ============================================
 
 /** 外链库排序字段 */
-export type BacklinksSortBy = 'dr' | 'price' | 'createdAt' | 'title'
+export type BacklinksSortBy = 'dr' | 'price' | 'createdAt' | 'title' | 'traffic'
 
 /** 项目外链排序字段 */
 export type ProjectBacklinksSortBy =
   | 'dr'
   | 'price'
   | 'title'
+  | 'traffic'
   | 'status'
   | 'submittedAt'
 

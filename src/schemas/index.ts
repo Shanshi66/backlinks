@@ -41,6 +41,15 @@ export const backlinkFormSchema = z.object({
   priceType: z.enum(['Free', 'Mixed', 'Paid'], {
     message: 'Price type is required',
   }),
+  traffic: z
+    .union([z.string(), z.number(), z.null()])
+    .transform((val) => {
+      if (val === null || val === '') return null
+      const num = typeof val === 'string' ? parseInt(val, 10) : val
+      return isNaN(num) ? null : num
+    })
+    .pipe(z.number().min(0, 'Traffic must be non-negative').nullable())
+    .optional(),
   notes: z
     .string()
     .optional()
@@ -84,7 +93,9 @@ export const backlinksFiltersSchema = z.object({
   search: z.string().default(''),
   category: z.string().optional(),
   priceType: z.enum(['Free', 'Mixed', 'Paid']).optional(),
-  sortBy: z.enum(['dr', 'price', 'createdAt', 'title']).default('createdAt'),
+  sortBy: z
+    .enum(['dr', 'price', 'createdAt', 'title', 'traffic'])
+    .default('createdAt'),
   sortOrder: z.enum(['asc', 'desc']).default('desc'),
 })
 
@@ -99,7 +110,7 @@ export const projectBacklinksFiltersSchema = z.object({
   category: z.string().optional(),
   priceType: z.enum(['Free', 'Mixed', 'Paid']).optional(),
   sortBy: z
-    .enum(['dr', 'price', 'title', 'status', 'submittedAt'])
+    .enum(['dr', 'price', 'title', 'traffic', 'status', 'submittedAt'])
     .default('title'),
   sortOrder: z.enum(['asc', 'desc']).default('asc'),
 })

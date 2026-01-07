@@ -11,7 +11,12 @@ import {
 } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
+import {
+  Field,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
+} from '@/components/ui/field'
 
 type Props = {
   open: boolean
@@ -73,80 +78,45 @@ export function ProjectForm({
             </DialogTitle>
           </DialogHeader>
 
-          <div className="grid gap-4 py-4">
+          <FieldGroup className="py-4">
             {/* Name */}
-            <form.Field
-              name="name"
-              validators={{
-                onBlur: ({ value }) => {
-                  if (!value.trim()) return 'Project name is required'
-                  if (value.length > 100)
-                    return 'Project name must be 100 characters or less'
-                  return undefined
-                },
-              }}
-            >
+            <form.Field name="name">
               {(field) => (
-                <div className="grid gap-2">
-                  <Label htmlFor="name">
-                    Project Name <span className="text-destructive">*</span>
-                  </Label>
+                <Field>
+                  <FieldLabel htmlFor="name" required>
+                    Project Name
+                  </FieldLabel>
                   <Input
                     id="name"
                     placeholder="My Website"
                     value={field.state.value}
                     onChange={(e) => field.handleChange(e.target.value)}
                     onBlur={field.handleBlur}
-                    aria-invalid={field.state.meta.errors.length > 0}
                     autoFocus
                   />
-                  {field.state.meta.errors.length > 0 && (
-                    <p className="text-sm text-destructive">
-                      {field.state.meta.errors.join(', ')}
-                    </p>
-                  )}
-                </div>
+                </Field>
               )}
             </form.Field>
 
             {/* Domain */}
-            <form.Field
-              name="domain"
-              validators={{
-                onBlur: ({ value }) => {
-                  if (!value.trim()) return undefined
-                  const domainPattern =
-                    /^([a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,}$/
-                  if (!domainPattern.test(value.trim())) {
-                    return 'Please enter a valid domain (e.g., example.com)'
-                  }
-                  return undefined
-                },
-              }}
-            >
+            <form.Field name="domain">
               {(field) => (
-                <div className="grid gap-2">
-                  <Label htmlFor="domain">Website Domain</Label>
+                <Field>
+                  <FieldLabel htmlFor="domain">Website Domain</FieldLabel>
                   <Input
                     id="domain"
                     placeholder="example.com"
                     value={field.state.value}
                     onChange={(e) => field.handleChange(e.target.value)}
                     onBlur={field.handleBlur}
-                    aria-invalid={field.state.meta.errors.length > 0}
                   />
-                  {field.state.meta.errors.length > 0 && (
-                    <p className="text-sm text-destructive">
-                      {field.state.meta.errors.join(', ')}
-                    </p>
-                  )}
-                  <p className="text-muted-foreground text-xs">
+                  <FieldDescription>
                     Optional. Enter without http:// or https://
-                  </p>
-                </div>
+                  </FieldDescription>
+                </Field>
               )}
             </form.Field>
-          </div>
+          </FieldGroup>
 
           <DialogFooter>
             <Button

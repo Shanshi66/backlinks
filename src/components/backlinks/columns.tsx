@@ -43,6 +43,15 @@ const getDrClassName = (dr: number | null) => {
   return ''
 }
 
+const formatTraffic = (traffic: number) => {
+  if (traffic < 1000) return traffic.toString()
+  if (traffic < 1_000_000)
+    return `${(traffic / 1000).toFixed(1).replace(/\.0$/, '')}K`
+  if (traffic < 1_000_000_000)
+    return `${(traffic / 1_000_000).toFixed(1).replace(/\.0$/, '')}M`
+  return `${(traffic / 1_000_000_000).toFixed(1).replace(/\.0$/, '')}B`
+}
+
 export const createBacklinksColumns = (
   onEdit: (backlink: Backlink) => void,
   onDelete: (backlink: Backlink) => void,
@@ -79,6 +88,13 @@ export const createBacklinksColumns = (
         </div>
       )
     },
+  }),
+  columnHelper.accessor('traffic', {
+    header: 'Traffic',
+    size: 80,
+    cell: ({ getValue }) => (
+      <div className="text-right">{formatTraffic(getValue())}</div>
+    ),
   }),
   columnHelper.accessor('category', {
     header: 'Category',

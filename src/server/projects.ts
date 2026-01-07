@@ -213,6 +213,7 @@ export const listProjectBacklinksFn = createServerFn({ method: 'GET' })
       dr: backlinks.dr,
       price: backlinks.price,
       title: backlinks.title,
+      traffic: backlinks.traffic,
       status: projectBacklinks.status,
       submittedAt: projectBacklinks.submittedAt,
     }[sortBy]

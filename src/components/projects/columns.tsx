@@ -21,6 +21,7 @@ export type ProjectBacklinkItem = {
     url: string
     title: string
     dr: number | null
+    traffic: number
     category: string | null
     price: number | null
     priceType: PriceType
@@ -90,6 +91,15 @@ const getDrClassName = (dr: number | null) => {
   return ''
 }
 
+const formatTraffic = (traffic: number) => {
+  if (traffic < 1000) return traffic.toString()
+  if (traffic < 1_000_000)
+    return `${(traffic / 1000).toFixed(1).replace(/\.0$/, '')}K`
+  if (traffic < 1_000_000_000)
+    return `${(traffic / 1_000_000).toFixed(1).replace(/\.0$/, '')}M`
+  return `${(traffic / 1_000_000_000).toFixed(1).replace(/\.0$/, '')}B`
+}
+
 export const createProjectBacklinksColumns = (
   onStatusChange: (backlinkId: string, status: Status) => void,
   isUpdating: string | null,
@@ -125,6 +135,13 @@ export const createProjectBacklinksColumns = (
         </div>
       )
     },
+  }),
+  columnHelper.accessor('backlink.traffic', {
+    header: 'Traffic',
+    size: 80,
+    cell: ({ getValue }) => (
+      <div className="text-right">{formatTraffic(getValue())}</div>
+    ),
   }),
   columnHelper.accessor('backlink.category', {
     header: 'Category',

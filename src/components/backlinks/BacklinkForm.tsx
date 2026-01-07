@@ -11,7 +11,12 @@ import {
 } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
+import {
+  Field,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
+} from '@/components/ui/field'
 import {
   Select,
   SelectContent,
@@ -27,6 +32,7 @@ type Props = {
     url: string
     title: string
     dr?: number | null
+    traffic?: number | null
     category?: string | null
     price?: number | null
     priceType: PriceType
@@ -50,6 +56,7 @@ export function BacklinkForm({
       url: '',
       title: '',
       dr: '' as string | number,
+      traffic: '' as string | number,
       category: '',
       price: '' as string | number,
       priceType: 'Free',
@@ -61,6 +68,7 @@ export function BacklinkForm({
         url: parsed.url,
         title: parsed.title,
         dr: parsed.dr ?? null,
+        traffic: parsed.traffic ?? null,
         category: parsed.category ?? null,
         price: parsed.price ?? null,
         priceType: parsed.priceType,
@@ -77,6 +85,7 @@ export function BacklinkForm({
         form.setFieldValue('url', backlink.url)
         form.setFieldValue('title', backlink.title)
         form.setFieldValue('dr', backlink.dr?.toString() ?? '')
+        form.setFieldValue('traffic', backlink.traffic.toString())
         form.setFieldValue('category', backlink.category ?? '')
         form.setFieldValue('price', backlink.price?.toString() ?? '')
         form.setFieldValue('priceType', backlink.priceType)
@@ -103,27 +112,14 @@ export function BacklinkForm({
             </DialogTitle>
           </DialogHeader>
 
-          <div className="grid gap-4 py-4">
+          <FieldGroup className="py-4">
             {/* URL Field */}
-            <form.Field
-              name="url"
-              validators={{
-                onBlur: ({ value }) => {
-                  if (!value.trim()) return 'URL is required'
-                  try {
-                    new URL(value)
-                    return undefined
-                  } catch {
-                    return 'Please enter a valid URL'
-                  }
-                },
-              }}
-            >
+            <form.Field name="url">
               {(field) => (
-                <div className="grid gap-2">
-                  <Label htmlFor="url">
-                    URL <span className="text-destructive">*</span>
-                  </Label>
+                <Field>
+                  <FieldLabel htmlFor="url" required>
+                    URL
+                  </FieldLabel>
                   <Input
                     id="url"
                     type="url"
@@ -131,70 +127,38 @@ export function BacklinkForm({
                     value={field.state.value}
                     onChange={(e) => field.handleChange(e.target.value)}
                     onBlur={field.handleBlur}
-                    aria-invalid={field.state.meta.errors.length > 0}
                   />
-                  {field.state.meta.errors.length > 0 && (
-                    <p className="text-sm text-destructive">
-                      {field.state.meta.errors.join(', ')}
-                    </p>
-                  )}
-                </div>
+                  <FieldDescription>
+                    The full URL of the backlink source
+                  </FieldDescription>
+                </Field>
               )}
             </form.Field>
 
             {/* Title Field */}
-            <form.Field
-              name="title"
-              validators={{
-                onBlur: ({ value }) => {
-                  if (!value.trim()) return 'Title is required'
-                  if (value.length > 200)
-                    return 'Title must be 200 characters or less'
-                  return undefined
-                },
-              }}
-            >
+            <form.Field name="title">
               {(field) => (
-                <div className="grid gap-2">
-                  <Label htmlFor="title">
-                    Title <span className="text-destructive">*</span>
-                  </Label>
+                <Field>
+                  <FieldLabel htmlFor="title" required>
+                    Title
+                  </FieldLabel>
                   <Input
                     id="title"
                     placeholder="Backlink title"
                     value={field.state.value}
                     onChange={(e) => field.handleChange(e.target.value)}
                     onBlur={field.handleBlur}
-                    aria-invalid={field.state.meta.errors.length > 0}
                   />
-                  {field.state.meta.errors.length > 0 && (
-                    <p className="text-sm text-destructive">
-                      {field.state.meta.errors.join(', ')}
-                    </p>
-                  )}
-                </div>
+                </Field>
               )}
             </form.Field>
 
             {/* DR and Category Row */}
             <div className="grid grid-cols-2 gap-4">
-              <form.Field
-                name="dr"
-                validators={{
-                  onBlur: ({ value }) => {
-                    if (value === '') return undefined
-                    const num =
-                      typeof value === 'string' ? parseInt(value, 10) : value
-                    if (isNaN(num) || num < 0 || num > 100) {
-                      return 'DR must be between 0 and 100'
-                    }
-                    return undefined
-                  },
-                }}
-              >
+              <form.Field name="dr">
                 {(field) => (
-                  <div className="grid gap-2">
-                    <Label htmlFor="dr">DR (0-100)</Label>
+                  <Field>
+                    <FieldLabel htmlFor="dr">DR (0-100)</FieldLabel>
                     <Input
                       id="dr"
                       type="number"
@@ -204,68 +168,51 @@ export function BacklinkForm({
                       value={field.state.value}
                       onChange={(e) => field.handleChange(e.target.value)}
                       onBlur={field.handleBlur}
-                      aria-invalid={field.state.meta.errors.length > 0}
                     />
-                    {field.state.meta.errors.length > 0 && (
-                      <p className="text-sm text-destructive">
-                        {field.state.meta.errors.join(', ')}
-                      </p>
-                    )}
-                  </div>
+                  </Field>
                 )}
               </form.Field>
 
-              <form.Field
-                name="category"
-                validators={{
-                  onBlur: ({ value }) => {
-                    if (value && value.length > 50) {
-                      return 'Category must be 50 characters or less'
-                    }
-                    return undefined
-                  },
-                }}
-              >
+              <form.Field name="category">
                 {(field) => (
-                  <div className="grid gap-2">
-                    <Label htmlFor="category">Category</Label>
+                  <Field>
+                    <FieldLabel htmlFor="category">Category</FieldLabel>
                     <Input
                       id="category"
                       placeholder="e.g., Tech, Health"
                       value={field.state.value}
                       onChange={(e) => field.handleChange(e.target.value)}
                       onBlur={field.handleBlur}
-                      aria-invalid={field.state.meta.errors.length > 0}
                     />
-                    {field.state.meta.errors.length > 0 && (
-                      <p className="text-sm text-destructive">
-                        {field.state.meta.errors.join(', ')}
-                      </p>
-                    )}
-                  </div>
+                  </Field>
                 )}
               </form.Field>
             </div>
 
+            {/* Traffic Field */}
+            <form.Field name="traffic">
+              {(field) => (
+                <Field>
+                  <FieldLabel htmlFor="traffic">Traffic</FieldLabel>
+                  <Input
+                    id="traffic"
+                    type="number"
+                    min="0"
+                    placeholder="0"
+                    value={field.state.value}
+                    onChange={(e) => field.handleChange(e.target.value)}
+                    onBlur={field.handleBlur}
+                  />
+                </Field>
+              )}
+            </form.Field>
+
             {/* Price and Price Type Row */}
             <div className="grid grid-cols-2 gap-4">
-              <form.Field
-                name="price"
-                validators={{
-                  onBlur: ({ value }) => {
-                    if (value === '') return undefined
-                    const num =
-                      typeof value === 'string' ? parseFloat(value) : value
-                    if (isNaN(num) || num < 0) {
-                      return 'Price must be a non-negative number'
-                    }
-                    return undefined
-                  },
-                }}
-              >
+              <form.Field name="price">
                 {(field) => (
-                  <div className="grid gap-2">
-                    <Label htmlFor="price">Price ($)</Label>
+                  <Field>
+                    <FieldLabel htmlFor="price">Price ($)</FieldLabel>
                     <Input
                       id="price"
                       type="number"
@@ -275,41 +222,24 @@ export function BacklinkForm({
                       value={field.state.value}
                       onChange={(e) => field.handleChange(e.target.value)}
                       onBlur={field.handleBlur}
-                      aria-invalid={field.state.meta.errors.length > 0}
                     />
-                    {field.state.meta.errors.length > 0 && (
-                      <p className="text-sm text-destructive">
-                        {field.state.meta.errors.join(', ')}
-                      </p>
-                    )}
-                  </div>
+                  </Field>
                 )}
               </form.Field>
 
-              <form.Field
-                name="priceType"
-                validators={{
-                  onBlur: ({ value }) => {
-                    if (!value) return 'Price type is required'
-                    return undefined
-                  },
-                }}
-              >
+              <form.Field name="priceType">
                 {(field) => (
-                  <div className="grid gap-2">
-                    <Label htmlFor="priceType">
-                      Price Type <span className="text-destructive">*</span>
-                    </Label>
+                  <Field>
+                    <FieldLabel htmlFor="priceType" required>
+                      Price Type
+                    </FieldLabel>
                     <Select
                       value={field.state.value}
                       onValueChange={(value) =>
                         field.handleChange(value as PriceType)
                       }
                     >
-                      <SelectTrigger
-                        id="priceType"
-                        aria-invalid={field.state.meta.errors.length > 0}
-                      >
+                      <SelectTrigger id="priceType">
                         <SelectValue placeholder="Select type" />
                       </SelectTrigger>
                       <SelectContent>
@@ -318,12 +248,7 @@ export function BacklinkForm({
                         <SelectItem value="Paid">Paid</SelectItem>
                       </SelectContent>
                     </Select>
-                    {field.state.meta.errors.length > 0 && (
-                      <p className="text-sm text-destructive">
-                        {field.state.meta.errors.join(', ')}
-                      </p>
-                    )}
-                  </div>
+                  </Field>
                 )}
               </form.Field>
             </div>
@@ -331,8 +256,8 @@ export function BacklinkForm({
             {/* Notes Field */}
             <form.Field name="notes">
               {(field) => (
-                <div className="grid gap-2">
-                  <Label htmlFor="notes">Notes</Label>
+                <Field>
+                  <FieldLabel htmlFor="notes">Notes</FieldLabel>
                   <textarea
                     id="notes"
                     className="border-input placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 min-h-[80px] w-full rounded-md border bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-[3px]"
@@ -340,10 +265,10 @@ export function BacklinkForm({
                     value={field.state.value}
                     onChange={(e) => field.handleChange(e.target.value)}
                   />
-                </div>
+                </Field>
               )}
             </form.Field>
-          </div>
+          </FieldGroup>
 
           <DialogFooter>
             <Button

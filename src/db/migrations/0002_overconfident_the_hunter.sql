@@ -1,0 +1,1 @@
+ALTER TABLE `backlinks` ADD `traffic` integer DEFAULT 0 NOT NULL;

@@ -68,3 +68,13 @@
 ## 使用 tanstack form 和 table
 
 使用 tanstack form 和 table 替换目前的 form 和 table 组件，使用 ref mcp 查看文档
+
+## 增加 traffic 字段
+
+在 backlink 数据库中增加 traffic 字段，用于记录外链的流量情况，类型为 integer，默认值为 0。支持排序。显示的时候如果不超过 1000，显示具体数字，如果超过 1000 但不超过 1 million，显示具体数字并添加 K 后缀，如果超过 1 million 但不超过 1 billion，显示具体数字并添加 M 后缀，如果超过 1 billion，显示具体数字并添加 B 后缀。
+
+## 增加 dofollow 字段和 account 字段
+
+增加 dofollow 字段，用于记录外链是否是 dofollow 外链，类型为 boolean，默认值为 false。支持筛选。
+
+增加 account 字段，用于记录是否需要账号才能提交外链，枚举值：required 和 optional。支持筛选。
