@@ -1,7 +1,7 @@
 import { createServerFn } from '@tanstack/react-start'
 import { env } from 'cloudflare:workers'
 import { and, asc, desc, eq, gte, like, lte, or, sql } from 'drizzle-orm'
-import type { BacklinksSortBy, PriceType, SortOrder } from '@/types'
+import type { Account, BacklinksSortBy, PriceType, SortOrder } from '@/types'
 import { backlinks, createDb, projectBacklinks, projects } from '@/db'
 import { useAppSession } from '@/lib/session'
 
@@ -21,6 +21,8 @@ type BacklinksListParams = {
   search?: string
   category?: string
   priceType?: PriceType
+  dofollow?: boolean
+  account?: Account
   drMin?: number
   drMax?: number
   priceMin?: number
@@ -38,6 +40,8 @@ type BacklinkInput = {
   category?: string | null
   price?: number | null
   priceType: PriceType
+  dofollow: boolean
+  account: Account
   notes?: string | null
 }
 
@@ -54,6 +58,8 @@ export const listBacklinksFn = createServerFn({ method: 'GET' })
       search,
       category,
       priceType,
+      dofollow,
+      account,
       drMin,
       drMax,
       priceMin,
@@ -82,6 +88,14 @@ export const listBacklinksFn = createServerFn({ method: 'GET' })
 
     if (priceType) {
       conditions.push(eq(backlinks.priceType, priceType))
+    }
+
+    if (dofollow !== undefined) {
+      conditions.push(eq(backlinks.dofollow, dofollow ? 1 : 0))
+    }
+
+    if (account) {
+      conditions.push(eq(backlinks.account, account))
     }
 
     if (drMin !== undefined) {
@@ -194,6 +208,8 @@ export const createBacklinkFn = createServerFn({ method: 'POST' })
       category: data.category ?? null,
       price: data.price ?? null,
       priceType: data.priceType,
+      dofollow: data.dofollow ? 1 : 0,
+      account: data.account,
       notes: data.notes ?? null,
       createdAt: now,
       updatedAt: now,
@@ -237,6 +253,8 @@ export const updateBacklinkFn = createServerFn({ method: 'POST' })
         category: updateData.category ?? null,
         price: updateData.price ?? null,
         priceType: updateData.priceType,
+        dofollow: updateData.dofollow ? 1 : 0,
+        account: updateData.account,
         notes: updateData.notes ?? null,
         updatedAt: new Date().toISOString(),
       })

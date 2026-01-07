@@ -11,6 +11,10 @@ export const backlinks = sqliteTable('backlinks', {
   category: text('category'),
   price: real('price'),
   priceType: text('price_type', { enum: ['Free', 'Mixed', 'Paid'] }).notNull(),
+  dofollow: integer('dofollow').notNull().default(0), // 0 = nofollow, 1 = dofollow
+  account: text('account', { enum: ['required', 'optional'] })
+    .notNull()
+    .default('optional'),
   notes: text('notes'),
   createdAt: text('created_at')
     .notNull()

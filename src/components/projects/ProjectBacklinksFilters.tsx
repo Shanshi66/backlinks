@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { useForm } from '@tanstack/react-form'
 import { XIcon } from 'lucide-react'
 import type {
+  Account,
   PriceType,
   ProjectBacklinksSortBy,
   SortOrder,
@@ -22,6 +23,8 @@ export type ProjectBacklinksFiltersType = {
   status?: Status
   category?: string
   priceType?: PriceType
+  dofollow?: boolean
+  account?: Account
   sortBy: ProjectBacklinksSortBy
   sortOrder: SortOrder
 }
@@ -37,6 +40,8 @@ const defaultFilters: ProjectBacklinksFiltersType = {
   status: undefined,
   category: undefined,
   priceType: undefined,
+  dofollow: undefined,
+  account: undefined,
   sortBy: 'title',
   sortOrder: 'asc',
 }
@@ -52,6 +57,13 @@ export function ProjectBacklinksFilters({
       status: filters.status || 'all',
       category: filters.category || 'all',
       priceType: filters.priceType || 'all',
+      dofollow:
+        filters.dofollow === undefined
+          ? 'all'
+          : filters.dofollow
+            ? 'yes'
+            : 'no',
+      account: filters.account || 'all',
       sortBy: filters.sortBy,
       sortOrder: filters.sortOrder,
     },
@@ -63,6 +75,11 @@ export function ProjectBacklinksFilters({
     form.setFieldValue('status', filters.status || 'all')
     form.setFieldValue('category', filters.category || 'all')
     form.setFieldValue('priceType', filters.priceType || 'all')
+    form.setFieldValue(
+      'dofollow',
+      filters.dofollow === undefined ? 'all' : filters.dofollow ? 'yes' : 'no',
+    )
+    form.setFieldValue('account', filters.account || 'all')
     form.setFieldValue('sortBy', filters.sortBy)
     form.setFieldValue('sortOrder', filters.sortOrder)
   }, [filters, form])
@@ -73,6 +90,8 @@ export function ProjectBacklinksFilters({
     form.setFieldValue('status', 'all')
     form.setFieldValue('category', 'all')
     form.setFieldValue('priceType', 'all')
+    form.setFieldValue('dofollow', 'all')
+    form.setFieldValue('account', 'all')
     form.setFieldValue('sortBy', 'title')
     form.setFieldValue('sortOrder', 'asc')
     onFiltersChange(defaultFilters)
@@ -83,6 +102,8 @@ export function ProjectBacklinksFilters({
     filters.status !== undefined ||
     filters.category !== undefined ||
     filters.priceType !== undefined ||
+    filters.dofollow !== undefined ||
+    filters.account !== undefined ||
     filters.sortBy !== 'title' ||
     filters.sortOrder !== 'asc'
 
@@ -189,6 +210,62 @@ export function ProjectBacklinksFilters({
                   <SelectItem value="Free">Free</SelectItem>
                   <SelectItem value="Mixed">Mixed</SelectItem>
                   <SelectItem value="Paid">Paid</SelectItem>
+                </SelectContent>
+              </Select>
+            )}
+          </form.Field>
+        </div>
+
+        {/* Dofollow */}
+        <div className="flex items-center gap-2">
+          <span className="text-sm text-muted-foreground">Dofollow:</span>
+          <form.Field name="dofollow">
+            {(field) => (
+              <Select
+                value={field.state.value}
+                onValueChange={(value) => {
+                  field.handleChange(value)
+                  onFiltersChange({
+                    ...filters,
+                    dofollow: value === 'all' ? undefined : value === 'yes',
+                  })
+                }}
+              >
+                <SelectTrigger className="w-[80px]">
+                  <SelectValue placeholder="All" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All</SelectItem>
+                  <SelectItem value="yes">Yes</SelectItem>
+                  <SelectItem value="no">No</SelectItem>
+                </SelectContent>
+              </Select>
+            )}
+          </form.Field>
+        </div>
+
+        {/* Account */}
+        <div className="flex items-center gap-2">
+          <span className="text-sm text-muted-foreground">Account:</span>
+          <form.Field name="account">
+            {(field) => (
+              <Select
+                value={field.state.value}
+                onValueChange={(value) => {
+                  field.handleChange(value)
+                  onFiltersChange({
+                    ...filters,
+                    account: value === 'all' ? undefined : (value as Account),
+                  })
+                }}
+              >
+                <SelectTrigger className="w-[100px]">
+                  <SelectValue placeholder="All" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All</SelectItem>
+                  <SelectItem value="required">Required</SelectItem>
+                  <SelectItem value="optional">Optional</SelectItem>
                 </SelectContent>
               </Select>
             )}

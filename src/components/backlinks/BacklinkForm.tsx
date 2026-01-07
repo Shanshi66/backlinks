@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { useForm } from '@tanstack/react-form'
-import type { Backlink, PriceType } from '@/types'
+import type { Account, Backlink, PriceType } from '@/types'
 import { backlinkFormSchema } from '@/schemas'
 import {
   Dialog,
@@ -36,6 +36,8 @@ type Props = {
     category?: string | null
     price?: number | null
     priceType: PriceType
+    dofollow: boolean
+    account: Account
     notes?: string | null
   }) => Promise<void>
   backlink?: Backlink | null
@@ -60,6 +62,8 @@ export function BacklinkForm({
       category: '',
       price: '' as string | number,
       priceType: 'Free',
+      dofollow: false,
+      account: 'optional' as Account,
       notes: '',
     },
     onSubmit: async ({ value }) => {
@@ -72,6 +76,8 @@ export function BacklinkForm({
         category: parsed.category ?? null,
         price: parsed.price ?? null,
         priceType: parsed.priceType,
+        dofollow: parsed.dofollow,
+        account: parsed.account,
         notes: parsed.notes ?? null,
       })
     },
@@ -89,6 +95,8 @@ export function BacklinkForm({
         form.setFieldValue('category', backlink.category ?? '')
         form.setFieldValue('price', backlink.price?.toString() ?? '')
         form.setFieldValue('priceType', backlink.priceType)
+        form.setFieldValue('dofollow', backlink.dofollow === 1)
+        form.setFieldValue('account', backlink.account)
         form.setFieldValue('notes', backlink.notes ?? '')
       } else {
         form.reset()
@@ -246,6 +254,55 @@ export function BacklinkForm({
                         <SelectItem value="Free">Free</SelectItem>
                         <SelectItem value="Mixed">Mixed</SelectItem>
                         <SelectItem value="Paid">Paid</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </Field>
+                )}
+              </form.Field>
+            </div>
+
+            {/* Dofollow and Account Row */}
+            <div className="grid grid-cols-2 gap-4">
+              <form.Field name="dofollow">
+                {(field) => (
+                  <Field>
+                    <FieldLabel htmlFor="dofollow">Dofollow</FieldLabel>
+                    <Select
+                      value={field.state.value ? 'yes' : 'no'}
+                      onValueChange={(value) =>
+                        field.handleChange(value === 'yes')
+                      }
+                    >
+                      <SelectTrigger id="dofollow">
+                        <SelectValue placeholder="Select" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="no">No</SelectItem>
+                        <SelectItem value="yes">Yes</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </Field>
+                )}
+              </form.Field>
+
+              <form.Field name="account">
+                {(field) => (
+                  <Field>
+                    <FieldLabel htmlFor="account" required>
+                      Account
+                    </FieldLabel>
+                    <Select
+                      value={field.state.value}
+                      onValueChange={(value) =>
+                        field.handleChange(value as Account)
+                      }
+                    >
+                      <SelectTrigger id="account">
+                        <SelectValue placeholder="Select" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="optional">Optional</SelectItem>
+                        <SelectItem value="required">Required</SelectItem>
                       </SelectContent>
                     </Select>
                   </Field>

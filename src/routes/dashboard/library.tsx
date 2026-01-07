@@ -3,7 +3,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { useServerFn } from '@tanstack/react-start'
 import { toast } from 'sonner'
 import { PlusIcon } from 'lucide-react'
-import type { Backlink, PriceType } from '@/types'
+import type { Account, Backlink, PriceType } from '@/types'
 import type { BacklinksFiltersType } from '@/components/backlinks/BacklinksFilters'
 import { usePageHeader } from '@/components/dashboard/PageHeaderContext'
 import { Button } from '@/components/ui/button'
@@ -36,6 +36,8 @@ const initialFilters: BacklinksFiltersType = {
   search: '',
   category: undefined,
   priceType: undefined,
+  dofollow: undefined,
+  account: undefined,
   sortBy: 'createdAt',
   sortOrder: 'desc',
 }
@@ -87,6 +89,8 @@ function LibraryPage() {
             search: newFilters.search || undefined,
             category: newFilters.category || undefined,
             priceType: newFilters.priceType || undefined,
+            dofollow: newFilters.dofollow,
+            account: newFilters.account || undefined,
             sortBy: newFilters.sortBy,
             sortOrder: newFilters.sortOrder,
           },
@@ -158,9 +162,12 @@ function LibraryPage() {
     url: string
     title: string
     dr?: number | null
+    traffic?: number | null
     category?: string | null
     price?: number | null
     priceType: PriceType
+    dofollow: boolean
+    account: Account
     notes?: string | null
   }) => {
     setIsFormLoading(true)

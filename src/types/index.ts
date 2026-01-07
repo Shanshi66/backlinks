@@ -7,6 +7,9 @@ import type { backlinks, projectBacklinks } from '@/db/schema'
 /** 价格类型: 'Free' | 'Mixed' | 'Paid' */
 export type PriceType = (typeof backlinks.priceType.enumValues)[number]
 
+/** 账号要求: 'required' | 'optional' */
+export type Account = (typeof backlinks.account.enumValues)[number]
+
 /** 状态: 'PENDING' | 'SUBMITTED' | 'SKIPPED' */
 export type Status = (typeof projectBacklinks.status.enumValues)[number]
 

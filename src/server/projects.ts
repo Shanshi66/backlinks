@@ -2,6 +2,7 @@ import { createServerFn } from '@tanstack/react-start'
 import { env } from 'cloudflare:workers'
 import { and, asc, desc, eq, like, or, sql } from 'drizzle-orm'
 import type {
+  Account,
   PriceType,
   ProjectBacklinksSortBy,
   SortOrder,
@@ -157,6 +158,8 @@ type ProjectBacklinksListParams = {
   status?: Status
   category?: string
   priceType?: PriceType
+  dofollow?: boolean
+  account?: Account
   sortBy?: ProjectBacklinksSortBy
   sortOrder?: SortOrder
 }
@@ -176,6 +179,8 @@ export const listProjectBacklinksFn = createServerFn({ method: 'GET' })
       status,
       category,
       priceType,
+      dofollow,
+      account,
       sortBy = 'title',
       sortOrder = 'asc',
     } = data
@@ -204,6 +209,14 @@ export const listProjectBacklinksFn = createServerFn({ method: 'GET' })
 
     if (priceType) {
       conditions.push(eq(backlinks.priceType, priceType))
+    }
+
+    if (dofollow !== undefined) {
+      conditions.push(eq(backlinks.dofollow, dofollow ? 1 : 0))
+    }
+
+    if (account) {
+      conditions.push(eq(backlinks.account, account))
     }
 
     const whereClause = and(...conditions)
@@ -249,6 +262,8 @@ export const listProjectBacklinksFn = createServerFn({ method: 'GET' })
           category: backlinks.category,
           price: backlinks.price,
           priceType: backlinks.priceType,
+          dofollow: backlinks.dofollow,
+          account: backlinks.account,
         },
       })
       .from(projectBacklinks)

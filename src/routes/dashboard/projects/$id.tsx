@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { Settings, Trash2 } from 'lucide-react'
 import type { ProjectBacklinksFiltersType } from '@/components/projects/ProjectBacklinksFilters'
-import type { PriceType, Project, Status } from '@/types'
+import type { Account, PriceType, Project, Status } from '@/types'
 import { Button } from '@/components/ui/button'
 import { Pagination } from '@/components/ui/pagination'
 import { ProjectForm } from '@/components/projects/ProjectForm'
@@ -43,6 +43,8 @@ type ProjectBacklinkItem = {
     category: string | null
     price: number | null
     priceType: PriceType
+    dofollow: number
+    account: Account
   }
 }
 
@@ -58,6 +60,8 @@ const initialFilters: ProjectBacklinksFiltersType = {
   status: undefined,
   category: undefined,
   priceType: undefined,
+  dofollow: undefined,
+  account: undefined,
   sortBy: 'title',
   sortOrder: 'asc',
 }
@@ -182,6 +186,8 @@ function ProjectDetailPage() {
             status: newFilters.status || undefined,
             category: newFilters.category || undefined,
             priceType: newFilters.priceType || undefined,
+            dofollow: newFilters.dofollow,
+            account: newFilters.account || undefined,
             sortBy: newFilters.sortBy,
             sortOrder: newFilters.sortOrder,
           },

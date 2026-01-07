@@ -41,6 +41,10 @@ export const backlinkFormSchema = z.object({
   priceType: z.enum(['Free', 'Mixed', 'Paid'], {
     message: 'Price type is required',
   }),
+  dofollow: z.boolean().default(false),
+  account: z.enum(['required', 'optional'], {
+    message: 'Account type is required',
+  }),
   traffic: z
     .union([z.string(), z.number(), z.null()])
     .transform((val) => {
@@ -93,6 +97,8 @@ export const backlinksFiltersSchema = z.object({
   search: z.string().default(''),
   category: z.string().optional(),
   priceType: z.enum(['Free', 'Mixed', 'Paid']).optional(),
+  dofollow: z.boolean().optional(),
+  account: z.enum(['required', 'optional']).optional(),
   sortBy: z
     .enum(['dr', 'price', 'createdAt', 'title', 'traffic'])
     .default('createdAt'),
@@ -109,6 +115,8 @@ export const projectBacklinksFiltersSchema = z.object({
   status: z.enum(['PENDING', 'SUBMITTED', 'SKIPPED']).optional(),
   category: z.string().optional(),
   priceType: z.enum(['Free', 'Mixed', 'Paid']).optional(),
+  dofollow: z.boolean().optional(),
+  account: z.enum(['required', 'optional']).optional(),
   sortBy: z
     .enum(['dr', 'price', 'title', 'traffic', 'status', 'submittedAt'])
     .default('title'),
