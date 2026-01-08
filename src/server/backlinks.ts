@@ -1,6 +1,17 @@
 import { createServerFn } from '@tanstack/react-start'
 import { env } from 'cloudflare:workers'
-import { and, asc, desc, eq, gte, like, lte, or, sql } from 'drizzle-orm'
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  gte,
+  inArray,
+  like,
+  lte,
+  or,
+  sql,
+} from 'drizzle-orm'
 import type {
   Account,
   BacklinksSortBy,
@@ -26,9 +37,12 @@ type BacklinksListParams = {
   limit?: number
   search?: string
   category?: Category
+  categories?: Array<Category>
   priceType?: PriceType
+  priceTypes?: Array<PriceType>
   dofollow?: boolean
   account?: Account
+  accounts?: Array<Account>
   drMin?: number
   drMax?: number
   priceMin?: number
@@ -63,9 +77,12 @@ export const listBacklinksFn = createServerFn({ method: 'GET' })
       limit = 20,
       search,
       category,
+      categories,
       priceType,
+      priceTypes,
       dofollow,
       account,
+      accounts,
       drMin,
       drMax,
       priceMin,
@@ -88,11 +105,15 @@ export const listBacklinksFn = createServerFn({ method: 'GET' })
       )
     }
 
-    if (category) {
+    if (categories && categories.length > 0) {
+      conditions.push(inArray(backlinks.category, categories))
+    } else if (category) {
       conditions.push(eq(backlinks.category, category))
     }
 
-    if (priceType) {
+    if (priceTypes && priceTypes.length > 0) {
+      conditions.push(inArray(backlinks.priceType, priceTypes))
+    } else if (priceType) {
       conditions.push(eq(backlinks.priceType, priceType))
     }
 
@@ -100,7 +121,9 @@ export const listBacklinksFn = createServerFn({ method: 'GET' })
       conditions.push(eq(backlinks.dofollow, dofollow ? 1 : 0))
     }
 
-    if (account) {
+    if (accounts && accounts.length > 0) {
+      conditions.push(inArray(backlinks.account, accounts))
+    } else if (account) {
       conditions.push(eq(backlinks.account, account))
     }
 

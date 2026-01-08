@@ -12,12 +12,15 @@ import type {
   PriceType,
   SortOrder,
 } from '@/types'
-import type { BacklinksFiltersType } from '@/components/backlinks/BacklinksFilters'
+import type {
+  ColumnFilters,
+  FilterChangeHandlers,
+} from '@/components/backlinks/columns'
 import { usePageHeader } from '@/components/dashboard/PageHeaderContext'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { Pagination } from '@/components/ui/pagination'
 import { BacklinksTable } from '@/components/backlinks/BacklinksTable'
-import { BacklinksFilters } from '@/components/backlinks/BacklinksFilters'
 import { BacklinkForm } from '@/components/backlinks/BacklinkForm'
 import { DeleteBacklinkDialog } from '@/components/backlinks/DeleteBacklinkDialog'
 import {
@@ -38,12 +41,11 @@ export const Route = createFileRoute('/dashboard/library')({
   },
 })
 
-const initialFilters: BacklinksFiltersType = {
-  search: '',
-  category: undefined,
-  priceType: undefined,
-  dofollow: undefined,
-  account: undefined,
+const initialColumnFilters: ColumnFilters = {
+  category: [],
+  priceType: [],
+  dofollow: [],
+  account: [],
 }
 
 const initialSorting: SortingState = [{ id: 'createdAt', desc: true }]
@@ -57,7 +59,9 @@ function LibraryPage() {
   const [total, setTotal] = useState(initialData.total)
   const [page, setPage] = useState(initialData.page)
   const [totalPages, setTotalPages] = useState(initialData.totalPages)
-  const [filters, setFilters] = useState<BacklinksFiltersType>(initialFilters)
+  const [search, setSearch] = useState('')
+  const [columnFilters, setColumnFilters] =
+    useState<ColumnFilters>(initialColumnFilters)
   const [sorting, setSorting] = useState<SortingState>(initialSorting)
   const [isLoading, setIsLoading] = useState(false)
 
@@ -83,7 +87,12 @@ function LibraryPage() {
 
   // Fetch backlinks with current filters and sorting
   const fetchBacklinks = useCallback(
-    async (newPage = page, newFilters = filters, newSorting = sorting) => {
+    async (
+      newPage = page,
+      newSearch = search,
+      newColumnFilters = columnFilters,
+      newSorting = sorting,
+    ) => {
       setIsLoading(true)
       // Convert SortingState to server params
       const sortBy: BacklinksSortBy =
@@ -97,11 +106,35 @@ function LibraryPage() {
           data: {
             page: newPage,
             limit: 20,
-            search: newFilters.search || undefined,
-            category: newFilters.category || undefined,
-            priceType: newFilters.priceType || undefined,
-            dofollow: newFilters.dofollow,
-            account: newFilters.account || undefined,
+            search: newSearch || undefined,
+            category:
+              newColumnFilters.category.length === 1
+                ? newColumnFilters.category[0]
+                : undefined,
+            categories:
+              newColumnFilters.category.length > 1
+                ? newColumnFilters.category
+                : undefined,
+            priceType:
+              newColumnFilters.priceType.length === 1
+                ? newColumnFilters.priceType[0]
+                : undefined,
+            priceTypes:
+              newColumnFilters.priceType.length > 1
+                ? newColumnFilters.priceType
+                : undefined,
+            dofollow:
+              newColumnFilters.dofollow.length === 1
+                ? newColumnFilters.dofollow[0]
+                : undefined,
+            account:
+              newColumnFilters.account.length === 1
+                ? newColumnFilters.account[0]
+                : undefined,
+            accounts:
+              newColumnFilters.account.length > 1
+                ? newColumnFilters.account
+                : undefined,
             sortBy,
             sortOrder,
           },
@@ -117,18 +150,53 @@ function LibraryPage() {
         setIsLoading(false)
       }
     },
-    [page, filters, sorting, listBacklinks],
+    [page, search, columnFilters, sorting, listBacklinks],
   )
 
-  // Handle filter changes with debounce for search
-  const handleFiltersChange = useCallback(
-    (newFilters: BacklinksFiltersType) => {
-      setFilters(newFilters)
-      // Reset to page 1 when filters change
-      fetchBacklinks(1, newFilters, sorting)
+  // Handle search change
+  const handleSearchChange = useCallback(
+    (newSearch: string) => {
+      setSearch(newSearch)
+      fetchBacklinks(1, newSearch, columnFilters, sorting)
     },
-    [fetchBacklinks, sorting],
+    [fetchBacklinks, columnFilters, sorting],
   )
+
+  // Filter change handlers for column headers
+  const filterHandlers: FilterChangeHandlers = {
+    onCategoryChange: useCallback(
+      (values: Array<Category>) => {
+        const newFilters = { ...columnFilters, category: values }
+        setColumnFilters(newFilters)
+        fetchBacklinks(1, search, newFilters, sorting)
+      },
+      [columnFilters, fetchBacklinks, search, sorting],
+    ),
+    onPriceTypeChange: useCallback(
+      (values: Array<PriceType>) => {
+        const newFilters = { ...columnFilters, priceType: values }
+        setColumnFilters(newFilters)
+        fetchBacklinks(1, search, newFilters, sorting)
+      },
+      [columnFilters, fetchBacklinks, search, sorting],
+    ),
+    onDofollowChange: useCallback(
+      (values: Array<boolean>) => {
+        const newFilters = { ...columnFilters, dofollow: values }
+        setColumnFilters(newFilters)
+        fetchBacklinks(1, search, newFilters, sorting)
+      },
+      [columnFilters, fetchBacklinks, search, sorting],
+    ),
+    onAccountChange: useCallback(
+      (values: Array<Account>) => {
+        const newFilters = { ...columnFilters, account: values }
+        setColumnFilters(newFilters)
+        fetchBacklinks(1, search, newFilters, sorting)
+      },
+      [columnFilters, fetchBacklinks, search, sorting],
+    ),
+  }
 
   // Handle sorting changes from table headers
   const handleSortingChange = useCallback(
@@ -138,17 +206,17 @@ function LibraryPage() {
           ? updaterOrValue(sorting)
           : updaterOrValue
       setSorting(newSorting)
-      fetchBacklinks(1, filters, newSorting)
+      fetchBacklinks(1, search, columnFilters, newSorting)
     },
-    [fetchBacklinks, filters, sorting],
+    [fetchBacklinks, search, columnFilters, sorting],
   )
 
   // Handle page change
   const handlePageChange = useCallback(
     (newPage: number) => {
-      fetchBacklinks(newPage, filters, sorting)
+      fetchBacklinks(newPage, search, columnFilters, sorting)
     },
-    [fetchBacklinks, filters, sorting],
+    [fetchBacklinks, search, columnFilters, sorting],
   )
 
   // Handle add backlink
@@ -207,7 +275,7 @@ function LibraryPage() {
       }
       setIsFormOpen(false)
       // Refresh the list
-      await fetchBacklinks(page, filters, sorting)
+      await fetchBacklinks(page, search, columnFilters, sorting)
     } catch (error) {
       console.error('Failed to save backlink:', error)
       toast.error('Failed to save backlink')
@@ -244,7 +312,7 @@ function LibraryPage() {
       setIsDeleteOpen(false)
       setDeletingBacklink(null)
       // Refresh the list
-      await fetchBacklinks(page, filters, sorting)
+      await fetchBacklinks(page, search, columnFilters, sorting)
     } catch (error) {
       console.error('Failed to delete backlink:', error)
       toast.error('Failed to delete backlink')
@@ -255,11 +323,16 @@ function LibraryPage() {
 
   return (
     <div className="space-y-6">
-      {/* Filters */}
-      <BacklinksFilters
-        filters={filters}
-        onFiltersChange={handleFiltersChange}
-      />
+      {/* Search */}
+      <div className="flex items-center">
+        <Input
+          type="search"
+          placeholder="Search..."
+          className="w-[200px]"
+          value={search}
+          onChange={(e) => handleSearchChange(e.target.value)}
+        />
+      </div>
 
       {/* Table */}
       <BacklinksTable
@@ -269,6 +342,8 @@ function LibraryPage() {
         isLoading={isLoading}
         sorting={sorting}
         onSortingChange={handleSortingChange}
+        filters={columnFilters}
+        filterHandlers={filterHandlers}
       />
 
       {/* Pagination */}

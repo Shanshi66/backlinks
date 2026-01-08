@@ -4,13 +4,12 @@ import {
   getCoreRowModel,
   useReactTable,
 } from '@tanstack/react-table'
-import {
-  
-  
-  createProjectBacklinksColumns 
+import { createProjectBacklinksColumns } from './columns'
+import type {
+  ColumnFilters,
+  FilterChangeHandlers,
+  ProjectBacklinkItem,
 } from './columns'
-import type {ColumnFilters, FilterChangeHandlers, ProjectBacklinkItem 
-} from './columns';
 import type { OnChangeFn, SortingState } from '@tanstack/react-table'
 import type { Status } from '@/types'
 import {
@@ -74,16 +73,6 @@ export function ProjectBacklinksTable({
     )
   }
 
-  if (backlinks.length === 0) {
-    return (
-      <div className="rounded-lg border border-border bg-card p-8 text-center">
-        <p className="text-muted-foreground">
-          No backlinks found matching your filters.
-        </p>
-      </div>
-    )
-  }
-
   return (
     <div className="rounded-lg border border-border bg-card">
       <Table>
@@ -109,20 +98,34 @@ export function ProjectBacklinksTable({
           ))}
         </TableHeader>
         <TableBody>
-          {table.getRowModel().rows.map((row) => (
-            <TableRow key={row.id}>
-              {row.getVisibleCells().map((cell) => {
-                const meta = cell.column.columnDef.meta as
-                  | { className?: string }
-                  | undefined
-                return (
-                  <TableCell key={cell.id} className={meta?.className}>
-                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                  </TableCell>
-                )
-              })}
+          {table.getRowModel().rows.length > 0 ? (
+            table.getRowModel().rows.map((row) => (
+              <TableRow key={row.id}>
+                {row.getVisibleCells().map((cell) => {
+                  const meta = cell.column.columnDef.meta as
+                    | { className?: string }
+                    | undefined
+                  return (
+                    <TableCell key={cell.id} className={meta?.className}>
+                      {flexRender(
+                        cell.column.columnDef.cell,
+                        cell.getContext(),
+                      )}
+                    </TableCell>
+                  )
+                })}
+              </TableRow>
+            ))
+          ) : (
+            <TableRow>
+              <TableCell
+                colSpan={columns.length}
+                className="h-24 text-center text-muted-foreground"
+              >
+                No backlinks found matching your filters.
+              </TableCell>
             </TableRow>
-          ))}
+          )}
         </TableBody>
       </Table>
     </div>

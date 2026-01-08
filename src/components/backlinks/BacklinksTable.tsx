@@ -5,6 +5,7 @@ import {
   useReactTable,
 } from '@tanstack/react-table'
 import { createBacklinksColumns } from './columns'
+import type { ColumnFilters, FilterChangeHandlers } from './columns'
 import type { OnChangeFn, SortingState } from '@tanstack/react-table'
 import type { Backlink } from '@/db/schema'
 import {
@@ -23,6 +24,8 @@ type Props = {
   isLoading?: boolean
   sorting: SortingState
   onSortingChange: OnChangeFn<SortingState>
+  filters: ColumnFilters
+  filterHandlers: FilterChangeHandlers
 }
 
 export function BacklinksTable({
@@ -32,11 +35,13 @@ export function BacklinksTable({
   isLoading,
   sorting,
   onSortingChange,
+  filters,
+  filterHandlers,
 }: Props) {
   // Memoize columns to prevent unnecessary re-renders
   const columns = useMemo(
-    () => createBacklinksColumns(onEdit, onDelete),
-    [onEdit, onDelete],
+    () => createBacklinksColumns(onEdit, onDelete, filters, filterHandlers),
+    [onEdit, onDelete, filters, filterHandlers],
   )
 
   const table = useReactTable({
@@ -54,16 +59,6 @@ export function BacklinksTable({
     return (
       <div className="rounded-lg border border-border bg-card p-8 text-center">
         <p className="text-muted-foreground">Loading...</p>
-      </div>
-    )
-  }
-
-  if (backlinks.length === 0) {
-    return (
-      <div className="rounded-lg border border-border bg-card p-8 text-center">
-        <p className="text-muted-foreground">
-          No backlinks found. Add your first backlink to get started.
-        </p>
       </div>
     )
   }
@@ -93,20 +88,34 @@ export function BacklinksTable({
           ))}
         </TableHeader>
         <TableBody>
-          {table.getRowModel().rows.map((row) => (
-            <TableRow key={row.id}>
-              {row.getVisibleCells().map((cell) => {
-                const meta = cell.column.columnDef.meta as
-                  | { className?: string }
-                  | undefined
-                return (
-                  <TableCell key={cell.id} className={meta?.className}>
-                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                  </TableCell>
-                )
-              })}
+          {table.getRowModel().rows.length > 0 ? (
+            table.getRowModel().rows.map((row) => (
+              <TableRow key={row.id}>
+                {row.getVisibleCells().map((cell) => {
+                  const meta = cell.column.columnDef.meta as
+                    | { className?: string }
+                    | undefined
+                  return (
+                    <TableCell key={cell.id} className={meta?.className}>
+                      {flexRender(
+                        cell.column.columnDef.cell,
+                        cell.getContext(),
+                      )}
+                    </TableCell>
+                  )
+                })}
+              </TableRow>
+            ))
+          ) : (
+            <TableRow>
+              <TableCell
+                colSpan={columns.length}
+                className="h-24 text-center text-muted-foreground"
+              >
+                No backlinks found. Add your first backlink to get started.
+              </TableCell>
             </TableRow>
-          ))}
+          )}
         </TableBody>
       </Table>
     </div>

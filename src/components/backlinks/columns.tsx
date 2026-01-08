@@ -5,15 +5,20 @@ import {
   ChevronUpIcon,
   ChevronsUpDownIcon,
   ExternalLinkIcon,
+  FilterIcon,
   PencilIcon,
   TrashIcon,
 } from 'lucide-react'
 import type { Column } from '@tanstack/react-table'
+import type { Account, Category, PriceType } from '@/types'
 import type { Backlink } from '@/db/schema'
+import { backlinks } from '@/db/schema'
+import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import {
   DropdownMenu,
+  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
@@ -66,6 +71,69 @@ function SortableHeader({
   )
 }
 
+function FilterableHeader<T extends string | boolean>({
+  title,
+  options,
+  selectedValues,
+  onFilterChange,
+}: {
+  title: string
+  options: Array<{ value: T; label: string }>
+  selectedValues: Array<T>
+  onFilterChange: (values: Array<T>) => void
+}) {
+  const hasActiveFilters = selectedValues.length > 0
+
+  const handleCheckedChange = (value: T, checked: boolean) => {
+    if (checked) {
+      onFilterChange([...selectedValues, value])
+    } else {
+      onFilterChange(selectedValues.filter((v) => v !== value))
+    }
+  }
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger className="flex items-center justify-center gap-1 cursor-pointer hover:text-foreground transition-colors outline-none mx-auto">
+        <span>{title}</span>
+        <FilterIcon
+          className={cn(
+            'h-3 w-3',
+            hasActiveFilters ? 'text-primary' : 'text-muted-foreground',
+          )}
+        />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="center">
+        {options.map((option) => (
+          <DropdownMenuCheckboxItem
+            key={String(option.value)}
+            checked={selectedValues.includes(option.value)}
+            onCheckedChange={(checked) =>
+              handleCheckedChange(option.value, checked === true)
+            }
+          >
+            {option.label}
+          </DropdownMenuCheckboxItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
+
+export type ColumnFilters = {
+  category: Array<Category>
+  priceType: Array<PriceType>
+  dofollow: Array<boolean>
+  account: Array<Account>
+}
+
+export type FilterChangeHandlers = {
+  onCategoryChange: (values: Array<Category>) => void
+  onPriceTypeChange: (values: Array<PriceType>) => void
+  onDofollowChange: (values: Array<boolean>) => void
+  onAccountChange: (values: Array<Account>) => void
+}
+
 const columnHelper = createColumnHelper<Backlink>()
 
 const formatPrice = (price: number | null) => {
@@ -105,6 +173,8 @@ const formatTraffic = (traffic: number) => {
 export const createBacklinksColumns = (
   onEdit: (backlink: Backlink) => void,
   onDelete: (backlink: Backlink) => void,
+  filters: ColumnFilters,
+  filterHandlers: FilterChangeHandlers,
 ) => [
   columnHelper.accessor('title', {
     header: ({ column }) => <SortableHeader column={column} title="Name" />,
@@ -153,7 +223,18 @@ export const createBacklinksColumns = (
     ),
   }),
   columnHelper.accessor('priceType', {
-    header: 'Price Type',
+    header: () => (
+      <FilterableHeader
+        title="Price Type"
+        options={[
+          { value: 'Free' as PriceType, label: 'Free' },
+          { value: 'Mixed' as PriceType, label: 'Mixed' },
+          { value: 'Paid' as PriceType, label: 'Paid' },
+        ]}
+        selectedValues={filters.priceType}
+        onFilterChange={filterHandlers.onPriceTypeChange}
+      />
+    ),
     meta: { className: 'text-center' },
     enableSorting: false,
     cell: ({ getValue }) => (
@@ -168,7 +249,17 @@ export const createBacklinksColumns = (
     ),
   }),
   columnHelper.accessor('dofollow', {
-    header: 'Dofollow',
+    header: () => (
+      <FilterableHeader
+        title="Dofollow"
+        options={[
+          { value: true, label: 'Yes' },
+          { value: false, label: 'No' },
+        ]}
+        selectedValues={filters.dofollow}
+        onFilterChange={filterHandlers.onDofollowChange}
+      />
+    ),
     meta: { className: 'text-center' },
     enableSorting: false,
     cell: ({ getValue }) => {
@@ -190,7 +281,17 @@ export const createBacklinksColumns = (
     },
   }),
   columnHelper.accessor('account', {
-    header: 'Account',
+    header: () => (
+      <FilterableHeader
+        title="Account"
+        options={[
+          { value: 'required' as Account, label: 'Required' },
+          { value: 'optional' as Account, label: 'Optional' },
+        ]}
+        selectedValues={filters.account}
+        onFilterChange={filterHandlers.onAccountChange}
+      />
+    ),
     meta: { className: 'text-center' },
     enableSorting: false,
     cell: ({ getValue }) => {
@@ -212,7 +313,17 @@ export const createBacklinksColumns = (
     },
   }),
   columnHelper.accessor('category', {
-    header: 'Category',
+    header: () => (
+      <FilterableHeader
+        title="Category"
+        options={backlinks.category.enumValues.map((cat) => ({
+          value: cat,
+          label: cat,
+        }))}
+        selectedValues={filters.category}
+        onFilterChange={filterHandlers.onCategoryChange}
+      />
+    ),
     meta: { className: 'text-center' },
     enableSorting: false,
     cell: ({ getValue }) => {
