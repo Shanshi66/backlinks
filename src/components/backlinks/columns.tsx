@@ -6,12 +6,6 @@ import { Badge } from '@/components/ui/badge'
 
 const columnHelper = createColumnHelper<Backlink>()
 
-const truncateText = (text: string | null, maxLength = 30) => {
-  if (!text) return '-'
-  if (text.length <= maxLength) return text
-  return text.substring(0, maxLength) + '...'
-}
-
 const formatPrice = (price: number | null) => {
   if (price === null) return '-'
   return `$${price.toFixed(2)}`
@@ -115,11 +109,47 @@ export const createBacklinksColumns = (
       </div>
     ),
   }),
-  columnHelper.accessor('notes', {
-    header: 'Notes',
-    cell: ({ getValue }) => (
-      <span className="text-muted-foreground">{truncateText(getValue())}</span>
-    ),
+  columnHelper.accessor('dofollow', {
+    header: 'Dofollow',
+    size: 90,
+    cell: ({ getValue }) => {
+      const dofollow = getValue()
+      return (
+        <div className="text-center">
+          <Badge
+            variant="outline"
+            className={
+              dofollow
+                ? 'text-green-600 border-green-600'
+                : 'text-gray-500 border-gray-500'
+            }
+          >
+            {dofollow ? 'Yes' : 'No'}
+          </Badge>
+        </div>
+      )
+    },
+  }),
+  columnHelper.accessor('account', {
+    header: 'Account',
+    size: 100,
+    cell: ({ getValue }) => {
+      const account = getValue()
+      return (
+        <div className="text-center">
+          <Badge
+            variant="outline"
+            className={
+              account === 'required'
+                ? 'text-yellow-600 border-yellow-600'
+                : 'text-gray-500 border-gray-500'
+            }
+          >
+            {account === 'required' ? 'Required' : 'Optional'}
+          </Badge>
+        </div>
+      )
+    },
   }),
   columnHelper.display({
     id: 'actions',

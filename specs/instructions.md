@@ -78,3 +78,7 @@
 增加 dofollow 字段，用于记录外链是否是 dofollow 外链，类型为 boolean，默认值为 false。支持筛选。
 
 增加 account 字段，用于记录是否需要账号才能提交外链，枚举值：required 和 optional。支持筛选。
+
+## category 字段修改类型
+
+backlink schema 中category 字段改为枚举类型，枚举值可以为：Open Source, Dev Tool, AI Tool, Boilerplates, Anything, Directories
