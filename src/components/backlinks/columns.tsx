@@ -1,8 +1,70 @@
 import { createColumnHelper } from '@tanstack/react-table'
-import { ExternalLinkIcon, PencilIcon, TrashIcon } from 'lucide-react'
+import {
+  CheckIcon,
+  ChevronDownIcon,
+  ChevronUpIcon,
+  ChevronsUpDownIcon,
+  ExternalLinkIcon,
+  PencilIcon,
+  TrashIcon,
+} from 'lucide-react'
+import type { Column } from '@tanstack/react-table'
 import type { Backlink } from '@/db/schema'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+
+function SortableHeader({
+  column,
+  title,
+}: {
+  column: Column<Backlink>
+  title: string
+}) {
+  const sorted = column.getIsSorted()
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger className="flex items-center justify-center gap-1 cursor-pointer hover:text-foreground transition-colors outline-none mx-auto">
+        <span>{title}</span>
+        {!sorted && (
+          <ChevronsUpDownIcon className="h-4 w-4 text-muted-foreground" />
+        )}
+        {sorted === 'asc' && <ChevronUpIcon className="h-4 w-4" />}
+        {sorted === 'desc' && <ChevronDownIcon className="h-4 w-4" />}
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="center">
+        <DropdownMenuItem
+          onClick={() =>
+            sorted === 'asc'
+              ? column.clearSorting()
+              : column.toggleSorting(false)
+          }
+        >
+          <ChevronUpIcon className="h-4 w-4" />
+          Asc
+          {sorted === 'asc' && <CheckIcon className="h-4 w-4 ml-auto" />}
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          onClick={() =>
+            sorted === 'desc'
+              ? column.clearSorting()
+              : column.toggleSorting(true)
+          }
+        >
+          <ChevronDownIcon className="h-4 w-4" />
+          Desc
+          {sorted === 'desc' && <CheckIcon className="h-4 w-4 ml-auto" />}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
 
 const columnHelper = createColumnHelper<Backlink>()
 
@@ -45,8 +107,9 @@ export const createBacklinksColumns = (
   onDelete: (backlink: Backlink) => void,
 ) => [
   columnHelper.accessor('title', {
-    header: 'Name',
+    header: ({ column }) => <SortableHeader column={column} title="Name" />,
     meta: { className: 'text-center' },
+    enableSorting: true,
     cell: ({ row }) => (
       <a
         href={row.original.url}
@@ -61,8 +124,9 @@ export const createBacklinksColumns = (
     ),
   }),
   columnHelper.accessor('dr', {
-    header: 'DR',
+    header: ({ column }) => <SortableHeader column={column} title="DR" />,
     meta: { className: 'text-center' },
+    enableSorting: true,
     cell: ({ getValue }) => {
       const dr = getValue()
       return (
@@ -73,15 +137,17 @@ export const createBacklinksColumns = (
     },
   }),
   columnHelper.accessor('traffic', {
-    header: 'Traffic',
+    header: ({ column }) => <SortableHeader column={column} title="Traffic" />,
     meta: { className: 'text-center' },
+    enableSorting: true,
     cell: ({ getValue }) => (
       <div className="text-center">{formatTraffic(getValue())}</div>
     ),
   }),
   columnHelper.accessor('price', {
-    header: 'Price',
+    header: ({ column }) => <SortableHeader column={column} title="Price" />,
     meta: { className: 'text-center' },
+    enableSorting: true,
     cell: ({ getValue }) => (
       <div className="text-center">{formatPrice(getValue())}</div>
     ),
@@ -89,6 +155,7 @@ export const createBacklinksColumns = (
   columnHelper.accessor('priceType', {
     header: 'Price Type',
     meta: { className: 'text-center' },
+    enableSorting: false,
     cell: ({ getValue }) => (
       <div className="text-center">
         <Badge
@@ -103,6 +170,7 @@ export const createBacklinksColumns = (
   columnHelper.accessor('dofollow', {
     header: 'Dofollow',
     meta: { className: 'text-center' },
+    enableSorting: false,
     cell: ({ getValue }) => {
       const dofollow = getValue()
       return (
@@ -124,6 +192,7 @@ export const createBacklinksColumns = (
   columnHelper.accessor('account', {
     header: 'Account',
     meta: { className: 'text-center' },
+    enableSorting: false,
     cell: ({ getValue }) => {
       const account = getValue()
       return (
@@ -145,6 +214,7 @@ export const createBacklinksColumns = (
   columnHelper.accessor('category', {
     header: 'Category',
     meta: { className: 'text-center' },
+    enableSorting: false,
     cell: ({ getValue }) => {
       const category = getValue()
       return (
@@ -157,6 +227,7 @@ export const createBacklinksColumns = (
   columnHelper.display({
     id: 'actions',
     meta: { className: 'text-center' },
+    enableSorting: false,
     header: 'Actions',
     cell: ({ row }) => (
       <div className="flex items-center justify-center gap-1">

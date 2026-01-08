@@ -1,13 +1,7 @@
 import { useEffect } from 'react'
 import { useForm } from '@tanstack/react-form'
 import { XIcon } from 'lucide-react'
-import type {
-  Account,
-  BacklinksSortBy,
-  Category,
-  PriceType,
-  SortOrder,
-} from '@/types'
+import type { Account, Category, PriceType } from '@/types'
 import { backlinks } from '@/db/schema'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -25,8 +19,6 @@ export type BacklinksFiltersType = {
   priceType?: PriceType
   dofollow?: boolean
   account?: Account
-  sortBy: BacklinksSortBy
-  sortOrder: SortOrder
 }
 
 type Props = {
@@ -40,8 +32,6 @@ const defaultFilters: BacklinksFiltersType = {
   priceType: undefined,
   dofollow: undefined,
   account: undefined,
-  sortBy: 'createdAt',
-  sortOrder: 'desc',
 }
 
 export function BacklinksFilters({ filters, onFiltersChange }: Props) {
@@ -57,8 +47,6 @@ export function BacklinksFilters({ filters, onFiltersChange }: Props) {
             ? 'yes'
             : 'no',
       account: filters.account || 'all',
-      sortBy: filters.sortBy,
-      sortOrder: filters.sortOrder,
     },
   })
 
@@ -72,8 +60,6 @@ export function BacklinksFilters({ filters, onFiltersChange }: Props) {
       filters.dofollow === undefined ? 'all' : filters.dofollow ? 'yes' : 'no',
     )
     form.setFieldValue('account', filters.account || 'all')
-    form.setFieldValue('sortBy', filters.sortBy)
-    form.setFieldValue('sortOrder', filters.sortOrder)
   }, [filters, form])
 
   const handleReset = () => {
@@ -83,8 +69,6 @@ export function BacklinksFilters({ filters, onFiltersChange }: Props) {
     form.setFieldValue('priceType', 'all')
     form.setFieldValue('dofollow', 'all')
     form.setFieldValue('account', 'all')
-    form.setFieldValue('sortBy', 'createdAt')
-    form.setFieldValue('sortOrder', 'desc')
     onFiltersChange(defaultFilters)
   }
 
@@ -93,9 +77,7 @@ export function BacklinksFilters({ filters, onFiltersChange }: Props) {
     filters.category !== undefined ||
     filters.priceType !== undefined ||
     filters.dofollow !== undefined ||
-    filters.account !== undefined ||
-    filters.sortBy !== 'createdAt' ||
-    filters.sortOrder !== 'desc'
+    filters.account !== undefined
 
   return (
     <div className="rounded-lg border border-border bg-card p-4">
@@ -227,53 +209,6 @@ export function BacklinksFilters({ filters, onFiltersChange }: Props) {
                   <SelectItem value="all">All</SelectItem>
                   <SelectItem value="required">Required</SelectItem>
                   <SelectItem value="optional">Optional</SelectItem>
-                </SelectContent>
-              </Select>
-            )}
-          </form.Field>
-        </div>
-
-        {/* Sort */}
-        <div className="flex items-center gap-2">
-          <span className="text-sm text-muted-foreground">Sort:</span>
-          <form.Field name="sortBy">
-            {(field) => (
-              <Select
-                value={field.state.value}
-                onValueChange={(value: BacklinksSortBy) => {
-                  field.handleChange(value)
-                  onFiltersChange({ ...filters, sortBy: value })
-                }}
-              >
-                <SelectTrigger className="w-[120px]">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="createdAt">Date Added</SelectItem>
-                  <SelectItem value="title">Title</SelectItem>
-                  <SelectItem value="dr">DR</SelectItem>
-                  <SelectItem value="traffic">Traffic</SelectItem>
-                  <SelectItem value="price">Price</SelectItem>
-                </SelectContent>
-              </Select>
-            )}
-          </form.Field>
-
-          <form.Field name="sortOrder">
-            {(field) => (
-              <Select
-                value={field.state.value}
-                onValueChange={(value: SortOrder) => {
-                  field.handleChange(value)
-                  onFiltersChange({ ...filters, sortOrder: value })
-                }}
-              >
-                <SelectTrigger className="w-[90px]">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="desc">Desc</SelectItem>
-                  <SelectItem value="asc">Asc</SelectItem>
                 </SelectContent>
               </Select>
             )}

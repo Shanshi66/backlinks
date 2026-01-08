@@ -3,7 +3,15 @@ import { createFileRoute } from '@tanstack/react-router'
 import { useServerFn } from '@tanstack/react-start'
 import { toast } from 'sonner'
 import { PlusIcon } from 'lucide-react'
-import type { Account, Backlink, Category, PriceType } from '@/types'
+import type { SortingState } from '@tanstack/react-table'
+import type {
+  Account,
+  Backlink,
+  BacklinksSortBy,
+  Category,
+  PriceType,
+  SortOrder,
+} from '@/types'
 import type { BacklinksFiltersType } from '@/components/backlinks/BacklinksFilters'
 import { usePageHeader } from '@/components/dashboard/PageHeaderContext'
 import { Button } from '@/components/ui/button'
@@ -36,9 +44,9 @@ const initialFilters: BacklinksFiltersType = {
   priceType: undefined,
   dofollow: undefined,
   account: undefined,
-  sortBy: 'createdAt',
-  sortOrder: 'desc',
 }
+
+const initialSorting: SortingState = [{ id: 'createdAt', desc: true }]
 
 function LibraryPage() {
   const { backlinksData: initialData } = Route.useLoaderData()
@@ -50,6 +58,7 @@ function LibraryPage() {
   const [page, setPage] = useState(initialData.page)
   const [totalPages, setTotalPages] = useState(initialData.totalPages)
   const [filters, setFilters] = useState<BacklinksFiltersType>(initialFilters)
+  const [sorting, setSorting] = useState<SortingState>(initialSorting)
   const [isLoading, setIsLoading] = useState(false)
 
   // Dialog state
@@ -72,10 +81,17 @@ function LibraryPage() {
   const deleteBacklink = useServerFn(deleteBacklinkFn)
   const getBacklinkProjectCount = useServerFn(getBacklinkProjectCountFn)
 
-  // Fetch backlinks with current filters
+  // Fetch backlinks with current filters and sorting
   const fetchBacklinks = useCallback(
-    async (newPage = page, newFilters = filters) => {
+    async (newPage = page, newFilters = filters, newSorting = sorting) => {
       setIsLoading(true)
+      // Convert SortingState to server params
+      const sortBy: BacklinksSortBy =
+        newSorting.length > 0
+          ? (newSorting[0].id as BacklinksSortBy)
+          : 'createdAt'
+      const sortOrder: SortOrder =
+        newSorting.length > 0 && newSorting[0].desc ? 'desc' : 'asc'
       try {
         const result = await listBacklinks({
           data: {
@@ -86,8 +102,8 @@ function LibraryPage() {
             priceType: newFilters.priceType || undefined,
             dofollow: newFilters.dofollow,
             account: newFilters.account || undefined,
-            sortBy: newFilters.sortBy,
-            sortOrder: newFilters.sortOrder,
+            sortBy,
+            sortOrder,
           },
         })
         setBacklinks(result.items)
@@ -101,7 +117,7 @@ function LibraryPage() {
         setIsLoading(false)
       }
     },
-    [page, filters, listBacklinks],
+    [page, filters, sorting, listBacklinks],
   )
 
   // Handle filter changes with debounce for search
@@ -109,17 +125,30 @@ function LibraryPage() {
     (newFilters: BacklinksFiltersType) => {
       setFilters(newFilters)
       // Reset to page 1 when filters change
-      fetchBacklinks(1, newFilters)
+      fetchBacklinks(1, newFilters, sorting)
     },
-    [fetchBacklinks],
+    [fetchBacklinks, sorting],
+  )
+
+  // Handle sorting changes from table headers
+  const handleSortingChange = useCallback(
+    (updaterOrValue: SortingState | ((prev: SortingState) => SortingState)) => {
+      const newSorting =
+        typeof updaterOrValue === 'function'
+          ? updaterOrValue(sorting)
+          : updaterOrValue
+      setSorting(newSorting)
+      fetchBacklinks(1, filters, newSorting)
+    },
+    [fetchBacklinks, filters, sorting],
   )
 
   // Handle page change
   const handlePageChange = useCallback(
     (newPage: number) => {
-      fetchBacklinks(newPage, filters)
+      fetchBacklinks(newPage, filters, sorting)
     },
-    [fetchBacklinks, filters],
+    [fetchBacklinks, filters, sorting],
   )
 
   // Handle add backlink
@@ -178,7 +207,7 @@ function LibraryPage() {
       }
       setIsFormOpen(false)
       // Refresh the list
-      await fetchBacklinks(page, filters)
+      await fetchBacklinks(page, filters, sorting)
     } catch (error) {
       console.error('Failed to save backlink:', error)
       toast.error('Failed to save backlink')
@@ -215,7 +244,7 @@ function LibraryPage() {
       setIsDeleteOpen(false)
       setDeletingBacklink(null)
       // Refresh the list
-      await fetchBacklinks(page, filters)
+      await fetchBacklinks(page, filters, sorting)
     } catch (error) {
       console.error('Failed to delete backlink:', error)
       toast.error('Failed to delete backlink')
@@ -238,6 +267,8 @@ function LibraryPage() {
         onEdit={handleEdit}
         onDelete={handleDeleteClick}
         isLoading={isLoading}
+        sorting={sorting}
+        onSortingChange={handleSortingChange}
       />
 
       {/* Pagination */}

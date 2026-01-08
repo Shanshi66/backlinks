@@ -5,6 +5,7 @@ import {
   useReactTable,
 } from '@tanstack/react-table'
 import { createBacklinksColumns } from './columns'
+import type { OnChangeFn, SortingState } from '@tanstack/react-table'
 import type { Backlink } from '@/db/schema'
 import {
   Table,
@@ -20,6 +21,8 @@ type Props = {
   onEdit: (backlink: Backlink) => void
   onDelete: (backlink: Backlink) => void
   isLoading?: boolean
+  sorting: SortingState
+  onSortingChange: OnChangeFn<SortingState>
 }
 
 export function BacklinksTable({
@@ -27,6 +30,8 @@ export function BacklinksTable({
   onEdit,
   onDelete,
   isLoading,
+  sorting,
+  onSortingChange,
 }: Props) {
   // Memoize columns to prevent unnecessary re-renders
   const columns = useMemo(
@@ -41,6 +46,8 @@ export function BacklinksTable({
     // Sorting and filtering are handled server-side
     manualSorting: true,
     manualFiltering: true,
+    state: { sorting },
+    onSortingChange,
   })
 
   if (isLoading) {

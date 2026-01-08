@@ -2,8 +2,17 @@ import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useCallback, useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { Settings, Trash2 } from 'lucide-react'
+import type { SortingState } from '@tanstack/react-table'
 import type { ProjectBacklinksFiltersType } from '@/components/projects/ProjectBacklinksFilters'
-import type { Account, Category, PriceType, Project, Status } from '@/types'
+import type {
+  Account,
+  Category,
+  PriceType,
+  Project,
+  ProjectBacklinksSortBy,
+  SortOrder,
+  Status,
+} from '@/types'
 import { Button } from '@/components/ui/button'
 import { Pagination } from '@/components/ui/pagination'
 import { ProjectForm } from '@/components/projects/ProjectForm'
@@ -62,9 +71,9 @@ const initialFilters: ProjectBacklinksFiltersType = {
   priceType: undefined,
   dofollow: undefined,
   account: undefined,
-  sortBy: 'title',
-  sortOrder: 'asc',
 }
+
+const initialSorting: SortingState = [{ id: 'title', desc: false }]
 
 function ProjectDetailPage() {
   const { id } = Route.useParams()
@@ -88,6 +97,7 @@ function ProjectDetailPage() {
   const [totalPages, setTotalPages] = useState(1)
   const [filters, setFilters] =
     useState<ProjectBacklinksFiltersType>(initialFilters)
+  const [sorting, setSorting] = useState<SortingState>(initialSorting)
   const [isBacklinksLoading, setIsBacklinksLoading] = useState(true)
   const [isStatsLoading, setIsStatsLoading] = useState(true)
   const [updatingBacklinkId, setUpdatingBacklinkId] = useState<string | null>(
@@ -173,8 +183,15 @@ function ProjectDetailPage() {
 
   // Fetch backlinks
   const fetchBacklinks = useCallback(
-    async (newPage = page, newFilters = filters) => {
+    async (newPage = page, newFilters = filters, newSorting = sorting) => {
       setIsBacklinksLoading(true)
+      // Convert SortingState to server params
+      const sortBy: ProjectBacklinksSortBy =
+        newSorting.length > 0
+          ? (newSorting[0].id as ProjectBacklinksSortBy)
+          : 'title'
+      const sortOrder: SortOrder =
+        newSorting.length > 0 && newSorting[0].desc ? 'desc' : 'asc'
       try {
         const result = await listProjectBacklinksFn({
           data: {
@@ -187,8 +204,8 @@ function ProjectDetailPage() {
             priceType: newFilters.priceType || undefined,
             dofollow: newFilters.dofollow,
             account: newFilters.account || undefined,
-            sortBy: newFilters.sortBy,
-            sortOrder: newFilters.sortOrder,
+            sortBy,
+            sortOrder,
           },
         })
         setBacklinks(result.items as Array<ProjectBacklinkItem>)
@@ -200,7 +217,7 @@ function ProjectDetailPage() {
         setIsBacklinksLoading(false)
       }
     },
-    [id, page, filters],
+    [id, page, filters, sorting],
   )
 
   // Initial data fetch
@@ -213,17 +230,30 @@ function ProjectDetailPage() {
   const handleFiltersChange = useCallback(
     (newFilters: ProjectBacklinksFiltersType) => {
       setFilters(newFilters)
-      fetchBacklinks(1, newFilters)
+      fetchBacklinks(1, newFilters, sorting)
     },
-    [fetchBacklinks],
+    [fetchBacklinks, sorting],
+  )
+
+  // Handle sorting changes from table headers
+  const handleSortingChange = useCallback(
+    (updaterOrValue: SortingState | ((prev: SortingState) => SortingState)) => {
+      const newSorting =
+        typeof updaterOrValue === 'function'
+          ? updaterOrValue(sorting)
+          : updaterOrValue
+      setSorting(newSorting)
+      fetchBacklinks(1, filters, newSorting)
+    },
+    [fetchBacklinks, filters, sorting],
   )
 
   // Handle page change
   const handlePageChange = useCallback(
     (newPage: number) => {
-      fetchBacklinks(newPage, filters)
+      fetchBacklinks(newPage, filters, sorting)
     },
-    [fetchBacklinks, filters],
+    [fetchBacklinks, filters, sorting],
   )
 
   // Handle status change
@@ -336,6 +366,8 @@ function ProjectDetailPage() {
         onStatusChange={handleStatusChange}
         isLoading={isBacklinksLoading}
         isUpdating={updatingBacklinkId}
+        sorting={sorting}
+        onSortingChange={handleSortingChange}
       />
 
       {/* Pagination */}
