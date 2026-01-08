@@ -1,9 +1,8 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { Settings, Trash2 } from 'lucide-react'
 import type { SortingState } from '@tanstack/react-table'
-import type { ProjectBacklinksFiltersType } from '@/components/projects/ProjectBacklinksFilters'
 import type {
   Account,
   Category,
@@ -13,12 +12,16 @@ import type {
   SortOrder,
   Status,
 } from '@/types'
+import type {
+  ColumnFilters,
+  FilterChangeHandlers,
+} from '@/components/projects/columns'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { Pagination } from '@/components/ui/pagination'
 import { ProjectForm } from '@/components/projects/ProjectForm'
 import { DeleteProjectDialog } from '@/components/projects/DeleteProjectDialog'
 import { StatsCards } from '@/components/projects/StatsCards'
-import { ProjectBacklinksFilters } from '@/components/projects/ProjectBacklinksFilters'
 import { ProjectBacklinksTable } from '@/components/projects/ProjectBacklinksTable'
 import { usePageHeader } from '@/components/dashboard/PageHeaderContext'
 import { useProjects } from '@/components/dashboard/ProjectsContext'
@@ -64,13 +67,22 @@ type Stats = {
   skipped: number
 }
 
-const initialFilters: ProjectBacklinksFiltersType = {
+type FiltersType = {
+  search: string
+  status: Array<Status>
+  category: Array<Category>
+  priceType: Array<PriceType>
+  dofollow: Array<boolean>
+  account: Array<Account>
+}
+
+const initialFilters: FiltersType = {
   search: '',
-  status: undefined,
-  category: undefined,
-  priceType: undefined,
-  dofollow: undefined,
-  account: undefined,
+  status: [],
+  category: [],
+  priceType: [],
+  dofollow: [],
+  account: [],
 }
 
 const initialSorting: SortingState = [{ id: 'title', desc: false }]
@@ -95,8 +107,7 @@ function ProjectDetailPage() {
   })
   const [page, setPage] = useState(1)
   const [totalPages, setTotalPages] = useState(1)
-  const [filters, setFilters] =
-    useState<ProjectBacklinksFiltersType>(initialFilters)
+  const [filters, setFilters] = useState<FiltersType>(initialFilters)
   const [sorting, setSorting] = useState<SortingState>(initialSorting)
   const [isBacklinksLoading, setIsBacklinksLoading] = useState(true)
   const [isStatsLoading, setIsStatsLoading] = useState(true)
@@ -199,11 +210,18 @@ function ProjectDetailPage() {
             page: newPage,
             limit: 20,
             search: newFilters.search || undefined,
-            status: newFilters.status || undefined,
-            category: newFilters.category || undefined,
-            priceType: newFilters.priceType || undefined,
-            dofollow: newFilters.dofollow,
-            account: newFilters.account || undefined,
+            status:
+              newFilters.status.length > 0 ? newFilters.status : undefined,
+            category:
+              newFilters.category.length > 0 ? newFilters.category : undefined,
+            priceType:
+              newFilters.priceType.length > 0
+                ? newFilters.priceType
+                : undefined,
+            dofollow:
+              newFilters.dofollow.length > 0 ? newFilters.dofollow : undefined,
+            account:
+              newFilters.account.length > 0 ? newFilters.account : undefined,
             sortBy,
             sortOrder,
           },
@@ -226,13 +244,64 @@ function ProjectDetailPage() {
     fetchBacklinks(1, initialFilters)
   }, [id]) // Only run on id change, not on every render
 
-  // Handle filter changes
-  const handleFiltersChange = useCallback(
-    (newFilters: ProjectBacklinksFiltersType) => {
+  // Handle search change
+  const handleSearchChange = useCallback(
+    (search: string) => {
+      const newFilters = { ...filters, search }
       setFilters(newFilters)
       fetchBacklinks(1, newFilters, sorting)
     },
-    [fetchBacklinks, sorting],
+    [fetchBacklinks, filters, sorting],
+  )
+
+  // Column filters for the table
+  const columnFilters: ColumnFilters = useMemo(
+    () => ({
+      status: filters.status,
+      category: filters.category,
+      priceType: filters.priceType,
+      dofollow: filters.dofollow,
+      account: filters.account,
+    }),
+    [
+      filters.status,
+      filters.category,
+      filters.priceType,
+      filters.dofollow,
+      filters.account,
+    ],
+  )
+
+  // Filter change handlers for column headers
+  const filterHandlers: FilterChangeHandlers = useMemo(
+    () => ({
+      onStatusChange: (values: Array<Status>) => {
+        const newFilters = { ...filters, status: values }
+        setFilters(newFilters)
+        fetchBacklinks(1, newFilters, sorting)
+      },
+      onCategoryChange: (values: Array<Category>) => {
+        const newFilters = { ...filters, category: values }
+        setFilters(newFilters)
+        fetchBacklinks(1, newFilters, sorting)
+      },
+      onPriceTypeChange: (values: Array<PriceType>) => {
+        const newFilters = { ...filters, priceType: values }
+        setFilters(newFilters)
+        fetchBacklinks(1, newFilters, sorting)
+      },
+      onDofollowChange: (values: Array<boolean>) => {
+        const newFilters = { ...filters, dofollow: values }
+        setFilters(newFilters)
+        fetchBacklinks(1, newFilters, sorting)
+      },
+      onAccountChange: (values: Array<Account>) => {
+        const newFilters = { ...filters, account: values }
+        setFilters(newFilters)
+        fetchBacklinks(1, newFilters, sorting)
+      },
+    }),
+    [fetchBacklinks, filters, sorting],
   )
 
   // Handle sorting changes from table headers
@@ -354,11 +423,16 @@ function ProjectDetailPage() {
       {/* Stats Cards */}
       <StatsCards stats={stats} isLoading={isStatsLoading} />
 
-      {/* Filters */}
-      <ProjectBacklinksFilters
-        filters={filters}
-        onFiltersChange={handleFiltersChange}
-      />
+      {/* Search */}
+      <div className="flex items-center">
+        <Input
+          type="search"
+          placeholder="Search backlinks..."
+          className="w-[250px]"
+          value={filters.search}
+          onChange={(e) => handleSearchChange(e.target.value)}
+        />
+      </div>
 
       {/* Backlinks Table */}
       <ProjectBacklinksTable
@@ -368,6 +442,8 @@ function ProjectDetailPage() {
         isUpdating={updatingBacklinkId}
         sorting={sorting}
         onSortingChange={handleSortingChange}
+        filters={columnFilters}
+        filterHandlers={filterHandlers}
       />
 
       {/* Pagination */}

@@ -1,6 +1,6 @@
 import { createServerFn } from '@tanstack/react-start'
 import { env } from 'cloudflare:workers'
-import { and, asc, desc, eq, like, or, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, inArray, like, or, sql } from 'drizzle-orm'
 import type {
   Account,
   Category,
@@ -156,11 +156,11 @@ type ProjectBacklinksListParams = {
   page?: number
   limit?: number
   search?: string
-  status?: Status
-  category?: Category
-  priceType?: PriceType
-  dofollow?: boolean
-  account?: Account
+  status?: Array<Status>
+  category?: Array<Category>
+  priceType?: Array<PriceType>
+  dofollow?: Array<boolean>
+  account?: Array<Account>
   sortBy?: ProjectBacklinksSortBy
   sortOrder?: SortOrder
 }
@@ -200,24 +200,25 @@ export const listProjectBacklinksFn = createServerFn({ method: 'GET' })
       )
     }
 
-    if (status) {
-      conditions.push(eq(projectBacklinks.status, status))
+    if (status && status.length > 0) {
+      conditions.push(inArray(projectBacklinks.status, status))
     }
 
-    if (category) {
-      conditions.push(eq(backlinks.category, category))
+    if (category && category.length > 0) {
+      conditions.push(inArray(backlinks.category, category))
     }
 
-    if (priceType) {
-      conditions.push(eq(backlinks.priceType, priceType))
+    if (priceType && priceType.length > 0) {
+      conditions.push(inArray(backlinks.priceType, priceType))
     }
 
-    if (dofollow !== undefined) {
-      conditions.push(eq(backlinks.dofollow, dofollow ? 1 : 0))
+    if (dofollow && dofollow.length > 0) {
+      const dofollowValues = dofollow.map((d) => (d ? 1 : 0))
+      conditions.push(inArray(backlinks.dofollow, dofollowValues))
     }
 
-    if (account) {
-      conditions.push(eq(backlinks.account, account))
+    if (account && account.length > 0) {
+      conditions.push(inArray(backlinks.account, account))
     }
 
     const whereClause = and(...conditions)

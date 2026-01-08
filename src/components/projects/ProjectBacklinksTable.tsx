@@ -4,9 +4,14 @@ import {
   getCoreRowModel,
   useReactTable,
 } from '@tanstack/react-table'
-import { createProjectBacklinksColumns } from './columns'
+import {
+  
+  
+  createProjectBacklinksColumns 
+} from './columns'
+import type {ColumnFilters, FilterChangeHandlers, ProjectBacklinkItem 
+} from './columns';
 import type { OnChangeFn, SortingState } from '@tanstack/react-table'
-import type { ProjectBacklinkItem } from './columns'
 import type { Status } from '@/types'
 import {
   Table,
@@ -24,6 +29,8 @@ type Props = {
   isUpdating?: string | null
   sorting: SortingState
   onSortingChange: OnChangeFn<SortingState>
+  filters: ColumnFilters
+  filterHandlers: FilterChangeHandlers
 }
 
 export function ProjectBacklinksTable({
@@ -33,11 +40,19 @@ export function ProjectBacklinksTable({
   isUpdating = null,
   sorting,
   onSortingChange,
+  filters,
+  filterHandlers,
 }: Props) {
   // Memoize columns to prevent unnecessary re-renders
   const columns = useMemo(
-    () => createProjectBacklinksColumns(onStatusChange, isUpdating),
-    [onStatusChange, isUpdating],
+    () =>
+      createProjectBacklinksColumns(
+        onStatusChange,
+        isUpdating,
+        filters,
+        filterHandlers,
+      ),
+    [onStatusChange, isUpdating, filters, filterHandlers],
   )
 
   const table = useReactTable({
