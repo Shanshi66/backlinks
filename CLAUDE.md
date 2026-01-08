@@ -17,3 +17,13 @@ pnpm run test
 # 4. lint
 pnpm run lint
 ```
+
+## Database Schema Changes Workflow
+
+```sh
+
+# 1. make changes
+
+# 2. generate migrations
+pnpm run db:generate
+```
