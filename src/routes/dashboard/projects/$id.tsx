@@ -140,7 +140,7 @@ function ProjectDetailPage() {
               size="sm"
               onClick={() => setShowEditForm(true)}
             >
-              <Settings className="mr-2 h-4 w-4" />
+              <Settings className="h-4 w-4" />
               Settings
             </Button>
             <Button
@@ -148,7 +148,7 @@ function ProjectDetailPage() {
               size="sm"
               onClick={handleOpenDeleteDialog}
             >
-              <Trash2 className="mr-2 h-4 w-4" />
+              <Trash2 className="h-4 w-4" />
               Delete
             </Button>
           </div>

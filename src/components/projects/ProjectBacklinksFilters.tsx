@@ -320,7 +320,7 @@ export function ProjectBacklinksFilters({ filters, onFiltersChange }: Props) {
         {/* Reset Button */}
         {hasActiveFilters && (
           <Button variant="ghost" size="sm" onClick={handleReset}>
-            <XIcon className="mr-1 h-4 w-4" />
+            <XIcon className="h-4 w-4" />
             Reset
           </Button>
         )}

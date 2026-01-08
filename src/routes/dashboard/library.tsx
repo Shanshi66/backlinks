@@ -135,7 +135,7 @@ function LibraryPage() {
       subtitle: `${total} backlink${total !== 1 ? 's' : ''} in total`,
       actions: (
         <Button onClick={handleAddClick}>
-          <PlusIcon className="h-4 w-4 mr-2" />
+          <PlusIcon className="h-4 w-4" />
           Add Backlink
         </Button>
       ),
