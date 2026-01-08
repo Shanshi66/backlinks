@@ -56,7 +56,6 @@ function LibraryPage() {
 
   // State
   const [backlinks, setBacklinks] = useState(initialData.items)
-  const [total, setTotal] = useState(initialData.total)
   const [page, setPage] = useState(initialData.page)
   const [totalPages, setTotalPages] = useState(initialData.totalPages)
   const [search, setSearch] = useState('')
@@ -140,7 +139,6 @@ function LibraryPage() {
           },
         })
         setBacklinks(result.items)
-        setTotal(result.total)
         setPage(result.page)
         setTotalPages(result.totalPages)
       } catch (error) {
@@ -229,7 +227,6 @@ function LibraryPage() {
   useEffect(() => {
     setHeader({
       title: 'Backlink Library',
-      subtitle: `${total} backlink${total !== 1 ? 's' : ''} in total`,
       actions: (
         <Button onClick={handleAddClick}>
           <PlusIcon className="h-4 w-4" />
@@ -241,7 +238,7 @@ function LibraryPage() {
     return () => {
       setHeader(null)
     }
-  }, [setHeader, total])
+  }, [setHeader])
 
   // Handle edit backlink
   const handleEdit = (backlink: Backlink) => {

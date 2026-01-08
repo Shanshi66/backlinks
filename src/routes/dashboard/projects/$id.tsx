@@ -153,7 +153,6 @@ function ProjectDetailPage() {
     if (project) {
       setHeader({
         title: project.name,
-        subtitle: project.domain ?? undefined,
         actions: (
           <div className="flex gap-2">
             <Button

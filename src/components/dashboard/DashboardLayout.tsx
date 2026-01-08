@@ -25,9 +25,6 @@ function PageHeader() {
           <h1 className="text-lg font-semibold leading-tight truncate">
             {header.title}
           </h1>
-          {header.subtitle && (
-            <p className="text-sm text-muted-foreground">{header.subtitle}</p>
-          )}
         </div>
         {header.actions && (
           <div className="ml-4 shrink-0">{header.actions}</div>

@@ -3,7 +3,6 @@ import type { ReactNode } from 'react'
 
 type PageHeaderContent = {
   title: string
-  subtitle?: string
   actions?: ReactNode
 }
 
