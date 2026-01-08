@@ -1,7 +1,13 @@
 import { createServerFn } from '@tanstack/react-start'
 import { env } from 'cloudflare:workers'
 import { and, asc, desc, eq, gte, like, lte, or, sql } from 'drizzle-orm'
-import type { Account, BacklinksSortBy, PriceType, SortOrder } from '@/types'
+import type {
+  Account,
+  BacklinksSortBy,
+  Category,
+  PriceType,
+  SortOrder,
+} from '@/types'
 import { backlinks, createDb, projectBacklinks, projects } from '@/db'
 import { useAppSession } from '@/lib/session'
 
@@ -19,7 +25,7 @@ type BacklinksListParams = {
   page?: number
   limit?: number
   search?: string
-  category?: string
+  category?: Category
   priceType?: PriceType
   dofollow?: boolean
   account?: Account
@@ -37,7 +43,7 @@ type BacklinkInput = {
   title: string
   dr?: number | null
   traffic?: number | null
-  category?: string | null
+  category?: Category | null
   price?: number | null
   priceType: PriceType
   dofollow: boolean
@@ -152,24 +158,6 @@ export const listBacklinksFn = createServerFn({ method: 'GET' })
       totalPages: Math.ceil(total / limit),
     }
   })
-
-// Get all categories for filter dropdown
-export const listCategoriesFn = createServerFn({ method: 'GET' }).handler(
-  async () => {
-    await requireAuth()
-
-    const db = createDb(env.DB)
-
-    const result = await db
-      .selectDistinct({ category: backlinks.category })
-      .from(backlinks)
-      .where(
-        sql`${backlinks.category} IS NOT NULL AND ${backlinks.category} != ''`,
-      )
-
-    return result.map((r) => r.category).filter(Boolean) as Array<string>
-  },
-)
 
 // Get a single backlink by ID
 export const getBacklinkFn = createServerFn({ method: 'GET' })

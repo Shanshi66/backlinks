@@ -25,10 +25,16 @@ export const backlinkFormSchema = z.object({
     )
     .optional(),
   category: z
-    .string()
-    .max(50, 'Category must be 50 characters or less')
+    .enum([
+      'Open Source',
+      'Dev Tool',
+      'AI Tool',
+      'Boilerplates',
+      'Anything',
+      'Directories',
+    ])
     .optional()
-    .transform((val) => val?.trim() || null),
+    .nullable(),
   price: z
     .union([z.string(), z.number(), z.null()])
     .transform((val) => {
@@ -95,7 +101,16 @@ export type ProjectFormValues = z.infer<typeof projectFormSchema>
 // ============================================
 export const backlinksFiltersSchema = z.object({
   search: z.string().default(''),
-  category: z.string().optional(),
+  category: z
+    .enum([
+      'Open Source',
+      'Dev Tool',
+      'AI Tool',
+      'Boilerplates',
+      'Anything',
+      'Directories',
+    ])
+    .optional(),
   priceType: z.enum(['Free', 'Mixed', 'Paid']).optional(),
   dofollow: z.boolean().optional(),
   account: z.enum(['required', 'optional']).optional(),
@@ -113,7 +128,16 @@ export type BacklinksFiltersValues = z.infer<typeof backlinksFiltersSchema>
 export const projectBacklinksFiltersSchema = z.object({
   search: z.string().default(''),
   status: z.enum(['PENDING', 'SUBMITTED', 'SKIPPED']).optional(),
-  category: z.string().optional(),
+  category: z
+    .enum([
+      'Open Source',
+      'Dev Tool',
+      'AI Tool',
+      'Boilerplates',
+      'Anything',
+      'Directories',
+    ])
+    .optional(),
   priceType: z.enum(['Free', 'Mixed', 'Paid']).optional(),
   dofollow: z.boolean().optional(),
   account: z.enum(['required', 'optional']).optional(),

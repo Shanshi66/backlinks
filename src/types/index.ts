@@ -10,6 +10,9 @@ export type PriceType = (typeof backlinks.priceType.enumValues)[number]
 /** 账号要求: 'required' | 'optional' */
 export type Account = (typeof backlinks.account.enumValues)[number]
 
+/** 分类: 'Open Source' | 'Dev Tool' | 'AI Tool' | 'Boilerplates' | 'Anything' | 'Directories' */
+export type Category = (typeof backlinks.category.enumValues)[number]
+
 /** 状态: 'PENDING' | 'SUBMITTED' | 'SKIPPED' */
 export type Status = (typeof projectBacklinks.status.enumValues)[number]
 

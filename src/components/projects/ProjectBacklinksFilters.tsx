@@ -3,11 +3,13 @@ import { useForm } from '@tanstack/react-form'
 import { XIcon } from 'lucide-react'
 import type {
   Account,
+  Category,
   PriceType,
   ProjectBacklinksSortBy,
   SortOrder,
   Status,
 } from '@/types'
+import { backlinks } from '@/db/schema'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import {
@@ -21,7 +23,7 @@ import {
 export type ProjectBacklinksFiltersType = {
   search: string
   status?: Status
-  category?: string
+  category?: Category
   priceType?: PriceType
   dofollow?: boolean
   account?: Account
@@ -32,7 +34,6 @@ export type ProjectBacklinksFiltersType = {
 type Props = {
   filters: ProjectBacklinksFiltersType
   onFiltersChange: (filters: ProjectBacklinksFiltersType) => void
-  categories: Array<string>
 }
 
 const defaultFilters: ProjectBacklinksFiltersType = {
@@ -46,11 +47,7 @@ const defaultFilters: ProjectBacklinksFiltersType = {
   sortOrder: 'asc',
 }
 
-export function ProjectBacklinksFilters({
-  filters,
-  onFiltersChange,
-  categories,
-}: Props) {
+export function ProjectBacklinksFilters({ filters, onFiltersChange }: Props) {
   const form = useForm({
     defaultValues: {
       search: filters.search,
@@ -166,7 +163,7 @@ export function ProjectBacklinksFilters({
                   field.handleChange(value)
                   onFiltersChange({
                     ...filters,
-                    category: value === 'all' ? undefined : value,
+                    category: value === 'all' ? undefined : (value as Category),
                   })
                 }}
               >
@@ -175,7 +172,7 @@ export function ProjectBacklinksFilters({
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All</SelectItem>
-                  {categories.map((cat) => (
+                  {backlinks.category.enumValues.map((cat) => (
                     <SelectItem key={cat} value={cat}>
                       {cat}
                     </SelectItem>

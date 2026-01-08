@@ -40,7 +40,7 @@ describe('Backlinks Database Operations', () => {
         url: 'https://example.com',
         title: 'Example Site',
         dr: 50,
-        category: 'tech',
+        category: 'Dev Tool',
         price: 99.99,
         priceType: 'Paid',
         notes: 'Test notes',
@@ -59,7 +59,7 @@ describe('Backlinks Database Operations', () => {
         url: 'https://example.com',
         title: 'Example Site',
         dr: 50,
-        category: 'tech',
+        category: 'Dev Tool',
         price: 99.99,
         notes: 'Test notes',
       })
@@ -193,7 +193,7 @@ describe('Backlinks Database Operations', () => {
           id: crypto.randomUUID(),
           url: 'https://tech1.com',
           title: 'Tech 1',
-          category: 'tech',
+          category: 'Dev Tool',
           priceType: 'Free',
           createdAt: now,
           updatedAt: now,
@@ -202,7 +202,7 @@ describe('Backlinks Database Operations', () => {
           id: crypto.randomUUID(),
           url: 'https://finance1.com',
           title: 'Finance 1',
-          category: 'finance',
+          category: 'AI Tool',
           priceType: 'Free',
           createdAt: now,
           updatedAt: now,
@@ -212,7 +212,7 @@ describe('Backlinks Database Operations', () => {
       const result = await db
         .select()
         .from(backlinks)
-        .where(eq(backlinks.category, 'tech'))
+        .where(eq(backlinks.category, 'Dev Tool'))
 
       expect(result).toHaveLength(1)
       expect(result[0].title).toBe('Tech 1')
@@ -226,7 +226,7 @@ describe('Backlinks Database Operations', () => {
           id: crypto.randomUUID(),
           url: 'https://tech1.com',
           title: 'Tech 1',
-          category: 'tech',
+          category: 'Dev Tool',
           priceType: 'Free',
           createdAt: now,
           updatedAt: now,
@@ -235,7 +235,7 @@ describe('Backlinks Database Operations', () => {
           id: crypto.randomUUID(),
           url: 'https://tech2.com',
           title: 'Tech 2',
-          category: 'tech',
+          category: 'Dev Tool',
           priceType: 'Free',
           createdAt: now,
           updatedAt: now,
@@ -244,7 +244,7 @@ describe('Backlinks Database Operations', () => {
           id: crypto.randomUUID(),
           url: 'https://finance1.com',
           title: 'Finance 1',
-          category: 'finance',
+          category: 'AI Tool',
           priceType: 'Free',
           createdAt: now,
           updatedAt: now,
@@ -261,8 +261,8 @@ describe('Backlinks Database Operations', () => {
       const categories = result.map((r) => r.category).filter(Boolean)
 
       expect(categories).toHaveLength(2)
-      expect(categories).toContain('tech')
-      expect(categories).toContain('finance')
+      expect(categories).toContain('Dev Tool')
+      expect(categories).toContain('AI Tool')
     })
   })
 

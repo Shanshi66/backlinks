@@ -5,7 +5,7 @@ import {
   SkipForwardIcon,
   UndoIcon,
 } from 'lucide-react'
-import type { PriceType, Status } from '@/types'
+import type { Category, PriceType, Status } from '@/types'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 
@@ -22,7 +22,7 @@ export type ProjectBacklinkItem = {
     title: string
     dr: number | null
     traffic: number | null
-    category: string | null
+    category: Category | null
     price: number | null
     priceType: PriceType
   }

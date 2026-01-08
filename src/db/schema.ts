@@ -8,7 +8,16 @@ export const backlinks = sqliteTable('backlinks', {
   title: text('title').notNull(),
   dr: integer('dr'), // Domain Rating 0-100
   traffic: integer('traffic').notNull().default(0),
-  category: text('category'),
+  category: text('category', {
+    enum: [
+      'Open Source',
+      'Dev Tool',
+      'AI Tool',
+      'Boilerplates',
+      'Anything',
+      'Directories',
+    ],
+  }),
   price: real('price'),
   priceType: text('price_type', { enum: ['Free', 'Mixed', 'Paid'] }).notNull(),
   dofollow: integer('dofollow').notNull().default(0), // 0 = nofollow, 1 = dofollow

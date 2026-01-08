@@ -3,7 +3,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { useServerFn } from '@tanstack/react-start'
 import { toast } from 'sonner'
 import { PlusIcon } from 'lucide-react'
-import type { Account, Backlink, PriceType } from '@/types'
+import type { Account, Backlink, Category, PriceType } from '@/types'
 import type { BacklinksFiltersType } from '@/components/backlinks/BacklinksFilters'
 import { usePageHeader } from '@/components/dashboard/PageHeaderContext'
 import { Button } from '@/components/ui/button'
@@ -17,18 +17,16 @@ import {
   deleteBacklinkFn,
   getBacklinkProjectCountFn,
   listBacklinksFn,
-  listCategoriesFn,
   updateBacklinkFn,
 } from '@/server/backlinks'
 
 export const Route = createFileRoute('/dashboard/library')({
   component: LibraryPage,
   loader: async () => {
-    const [backlinksData, categories] = await Promise.all([
-      listBacklinksFn({ data: { page: 1, limit: 20 } }),
-      listCategoriesFn(),
-    ])
-    return { backlinksData, categories }
+    const backlinksData = await listBacklinksFn({
+      data: { page: 1, limit: 20 },
+    })
+    return { backlinksData }
   },
 })
 
@@ -43,8 +41,7 @@ const initialFilters: BacklinksFiltersType = {
 }
 
 function LibraryPage() {
-  const { backlinksData: initialData, categories: initialCategories } =
-    Route.useLoaderData()
+  const { backlinksData: initialData } = Route.useLoaderData()
   const { setHeader } = usePageHeader()
 
   // State
@@ -52,7 +49,6 @@ function LibraryPage() {
   const [total, setTotal] = useState(initialData.total)
   const [page, setPage] = useState(initialData.page)
   const [totalPages, setTotalPages] = useState(initialData.totalPages)
-  const [categories, setCategories] = useState(initialCategories)
   const [filters, setFilters] = useState<BacklinksFiltersType>(initialFilters)
   const [isLoading, setIsLoading] = useState(false)
 
@@ -71,7 +67,6 @@ function LibraryPage() {
 
   // Server functions
   const listBacklinks = useServerFn(listBacklinksFn)
-  const listCategories = useServerFn(listCategoriesFn)
   const createBacklink = useServerFn(createBacklinkFn)
   const updateBacklink = useServerFn(updateBacklinkFn)
   const deleteBacklink = useServerFn(deleteBacklinkFn)
@@ -163,7 +158,7 @@ function LibraryPage() {
     title: string
     dr?: number | null
     traffic?: number | null
-    category?: string | null
+    category?: Category | null
     price?: number | null
     priceType: PriceType
     dofollow: boolean
@@ -182,23 +177,13 @@ function LibraryPage() {
         toast.success('Backlink added successfully')
       }
       setIsFormOpen(false)
-      // Refresh the list and categories
-      await Promise.all([fetchBacklinks(page, filters), refreshCategories()])
+      // Refresh the list
+      await fetchBacklinks(page, filters)
     } catch (error) {
       console.error('Failed to save backlink:', error)
       toast.error('Failed to save backlink')
     } finally {
       setIsFormLoading(false)
-    }
-  }
-
-  // Refresh categories
-  const refreshCategories = async () => {
-    try {
-      const newCategories = await listCategories()
-      setCategories(newCategories)
-    } catch (error) {
-      console.error('Failed to refresh categories:', error)
     }
   }
 
@@ -229,8 +214,8 @@ function LibraryPage() {
       toast.success('Backlink deleted successfully')
       setIsDeleteOpen(false)
       setDeletingBacklink(null)
-      // Refresh the list and categories
-      await Promise.all([fetchBacklinks(page, filters), refreshCategories()])
+      // Refresh the list
+      await fetchBacklinks(page, filters)
     } catch (error) {
       console.error('Failed to delete backlink:', error)
       toast.error('Failed to delete backlink')
@@ -245,7 +230,6 @@ function LibraryPage() {
       <BacklinksFilters
         filters={filters}
         onFiltersChange={handleFiltersChange}
-        categories={categories}
       />
 
       {/* Table */}

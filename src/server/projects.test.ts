@@ -291,7 +291,7 @@ describe('Projects Database Operations', () => {
         url: 'https://example.com',
         title: 'Example',
         dr: 50,
-        category: 'tech',
+        category: 'Dev Tool',
         priceType: 'Free',
         createdAt: now,
         updatedAt: now,

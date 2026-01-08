@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { Settings, Trash2 } from 'lucide-react'
 import type { ProjectBacklinksFiltersType } from '@/components/projects/ProjectBacklinksFilters'
-import type { Account, PriceType, Project, Status } from '@/types'
+import type { Account, Category, PriceType, Project, Status } from '@/types'
 import { Button } from '@/components/ui/button'
 import { Pagination } from '@/components/ui/pagination'
 import { ProjectForm } from '@/components/projects/ProjectForm'
@@ -22,7 +22,6 @@ import {
   updateProjectBacklinkStatusFn,
   updateProjectFn,
 } from '@/server/projects'
-import { listCategoriesFn } from '@/server/backlinks'
 
 export const Route = createFileRoute('/dashboard/projects/$id')({
   component: ProjectDetailPage,
@@ -40,7 +39,8 @@ type ProjectBacklinkItem = {
     url: string
     title: string
     dr: number | null
-    category: string | null
+    traffic: number | null
+    category: Category | null
     price: number | null
     priceType: PriceType
     dofollow: number
@@ -88,7 +88,6 @@ function ProjectDetailPage() {
   const [totalPages, setTotalPages] = useState(1)
   const [filters, setFilters] =
     useState<ProjectBacklinksFiltersType>(initialFilters)
-  const [categories, setCategories] = useState<Array<string>>([])
   const [isBacklinksLoading, setIsBacklinksLoading] = useState(true)
   const [isStatsLoading, setIsStatsLoading] = useState(true)
   const [updatingBacklinkId, setUpdatingBacklinkId] = useState<string | null>(
@@ -204,21 +203,10 @@ function ProjectDetailPage() {
     [id, page, filters],
   )
 
-  // Fetch categories
-  const fetchCategories = useCallback(async () => {
-    try {
-      const cats = await listCategoriesFn()
-      setCategories(cats)
-    } catch {
-      console.error('Failed to fetch categories')
-    }
-  }, [])
-
   // Initial data fetch
   useEffect(() => {
     fetchStats()
     fetchBacklinks(1, initialFilters)
-    fetchCategories()
   }, [id]) // Only run on id change, not on every render
 
   // Handle filter changes
@@ -340,7 +328,6 @@ function ProjectDetailPage() {
       <ProjectBacklinksFilters
         filters={filters}
         onFiltersChange={handleFiltersChange}
-        categories={categories}
       />
 
       {/* Backlinks Table */}

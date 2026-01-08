@@ -3,6 +3,7 @@ import { env } from 'cloudflare:workers'
 import { and, asc, desc, eq, like, or, sql } from 'drizzle-orm'
 import type {
   Account,
+  Category,
   PriceType,
   ProjectBacklinksSortBy,
   SortOrder,
@@ -156,7 +157,7 @@ type ProjectBacklinksListParams = {
   limit?: number
   search?: string
   status?: Status
-  category?: string
+  category?: Category
   priceType?: PriceType
   dofollow?: boolean
   account?: Account

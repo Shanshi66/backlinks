@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { useForm } from '@tanstack/react-form'
-import type { Account, Backlink, PriceType } from '@/types'
+import type { Account, Backlink, Category, PriceType } from '@/types'
+import { backlinks } from '@/db/schema'
 import { backlinkFormSchema } from '@/schemas'
 import {
   Dialog,
@@ -33,7 +34,7 @@ type Props = {
     title: string
     dr?: number | null
     traffic?: number | null
-    category?: string | null
+    category?: Category | null
     price?: number | null
     priceType: PriceType
     dofollow: boolean
@@ -185,13 +186,23 @@ export function BacklinkForm({
                 {(field) => (
                   <Field>
                     <FieldLabel htmlFor="category">Category</FieldLabel>
-                    <Input
-                      id="category"
-                      placeholder="e.g., Tech, Health"
-                      value={field.state.value}
-                      onChange={(e) => field.handleChange(e.target.value)}
-                      onBlur={field.handleBlur}
-                    />
+                    <Select
+                      value={field.state.value || ''}
+                      onValueChange={(value) =>
+                        field.handleChange(value as Category)
+                      }
+                    >
+                      <SelectTrigger id="category">
+                        <SelectValue placeholder="Select category" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {backlinks.category.enumValues.map((cat) => (
+                          <SelectItem key={cat} value={cat}>
+                            {cat}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </Field>
                 )}
               </form.Field>
