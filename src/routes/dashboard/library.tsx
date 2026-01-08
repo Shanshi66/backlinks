@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { useServerFn } from '@tanstack/react-start'
 import { toast } from 'sonner'
-import { PlusIcon } from 'lucide-react'
+import { Download, MoreVertical, PlusIcon, Upload } from 'lucide-react'
 import type { SortingState } from '@tanstack/react-table'
 import type {
   Account,
@@ -16,17 +16,27 @@ import type {
   ColumnFilters,
   FilterChangeHandlers,
 } from '@/components/backlinks/columns'
+import type { BacklinkImportItem } from '@/schemas'
 import { usePageHeader } from '@/components/dashboard/PageHeaderContext'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { Pagination } from '@/components/ui/pagination'
 import { BacklinksTable } from '@/components/backlinks/BacklinksTable'
 import { BacklinkForm } from '@/components/backlinks/BacklinkForm'
 import { DeleteBacklinkDialog } from '@/components/backlinks/DeleteBacklinkDialog'
+import { ImportBacklinksDialog } from '@/components/backlinks/ImportBacklinksDialog'
 import {
   createBacklinkFn,
   deleteBacklinkFn,
+  exportBacklinksFn,
   getBacklinkProjectCountFn,
+  importBacklinksFn,
   listBacklinksFn,
   updateBacklinkFn,
 } from '@/server/backlinks'
@@ -77,12 +87,18 @@ function LibraryPage() {
   const [deleteProjectCount, setDeleteProjectCount] = useState(0)
   const [isDeleteLoading, setIsDeleteLoading] = useState(false)
 
+  // Import/Export state
+  const [isImportOpen, setIsImportOpen] = useState(false)
+  const [isExporting, setIsExporting] = useState(false)
+
   // Server functions
   const listBacklinks = useServerFn(listBacklinksFn)
   const createBacklink = useServerFn(createBacklinkFn)
   const updateBacklink = useServerFn(updateBacklinkFn)
   const deleteBacklink = useServerFn(deleteBacklinkFn)
   const getBacklinkProjectCount = useServerFn(getBacklinkProjectCountFn)
+  const exportBacklinks = useServerFn(exportBacklinksFn)
+  const importBacklinks = useServerFn(importBacklinksFn)
 
   // Fetch backlinks with current filters and sorting
   const fetchBacklinks = useCallback(
@@ -223,22 +239,75 @@ function LibraryPage() {
     setIsFormOpen(true)
   }
 
+  // Handle export
+  const handleExport = async () => {
+    setIsExporting(true)
+    try {
+      const data = await exportBacklinks()
+      const blob = new Blob([JSON.stringify(data, null, 2)], {
+        type: 'application/json',
+      })
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `backlinks-${new Date().toISOString().split('T')[0]}.json`
+      document.body.appendChild(a)
+      a.click()
+      document.body.removeChild(a)
+      URL.revokeObjectURL(url)
+      toast.success('Backlinks exported successfully')
+    } catch (error) {
+      console.error('Export failed:', error)
+      toast.error('Failed to export backlinks')
+    } finally {
+      setIsExporting(false)
+    }
+  }
+
+  // Handle import
+  const handleImport = async (backlinksData: Array<BacklinkImportItem>) => {
+    const result = await importBacklinks({ data: { backlinks: backlinksData } })
+    if (result.success > 0) {
+      await fetchBacklinks(page, search, columnFilters, sorting)
+    }
+    return result
+  }
+
   // Set page header
   useEffect(() => {
     setHeader({
       title: 'Backlink Library',
       actions: (
-        <Button onClick={handleAddClick}>
-          <PlusIcon className="h-4 w-4" />
-          Add Backlink
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button onClick={handleAddClick}>
+            <PlusIcon className="h-4 w-4" />
+            Add Backlink
+          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" size="icon">
+                <MoreVertical className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onClick={() => setIsImportOpen(true)}>
+                <Upload className="h-4 w-4 mr-2" />
+                Import JSON
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={handleExport} disabled={isExporting}>
+                <Download className="h-4 w-4 mr-2" />
+                {isExporting ? 'Exporting...' : 'Export JSON'}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
       ),
     })
 
     return () => {
       setHeader(null)
     }
-  }, [setHeader])
+  }, [setHeader, isExporting])
 
   // Handle edit backlink
   const handleEdit = (backlink: Backlink) => {
@@ -371,6 +440,13 @@ function LibraryPage() {
         backlinkTitle={deletingBacklink?.title ?? ''}
         projectCount={deleteProjectCount}
         isLoading={isDeleteLoading}
+      />
+
+      {/* Import Dialog */}
+      <ImportBacklinksDialog
+        open={isImportOpen}
+        onOpenChange={setIsImportOpen}
+        onImport={handleImport}
       />
     </div>
   )

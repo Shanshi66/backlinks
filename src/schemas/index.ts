@@ -150,3 +150,33 @@ export const projectBacklinksFiltersSchema = z.object({
 export type ProjectBacklinksFiltersValues = z.infer<
   typeof projectBacklinksFiltersSchema
 >
+
+// ============================================
+// Backlink Import Schema
+// ============================================
+export const backlinkImportItemSchema = z.object({
+  url: z.url({ message: 'Invalid URL' }),
+  title: z.string().min(1, 'Title is required').max(200, 'Title too long'),
+  dr: z.number().min(0).max(100).nullable().optional(),
+  traffic: z.number().min(0).nullable().optional(),
+  category: z
+    .enum([
+      'Open Source',
+      'Dev Tool',
+      'AI Tool',
+      'Boilerplates',
+      'Anything',
+      'Directories',
+    ])
+    .nullable()
+    .optional(),
+  price: z.number().min(0).nullable().optional(),
+  priceType: z.enum(['Free', 'Mixed', 'Paid']),
+  dofollow: z.boolean(),
+  account: z.enum(['required', 'optional']),
+  notes: z.string().nullable().optional(),
+})
+
+export const backlinkImportSchema = z.array(backlinkImportItemSchema)
+
+export type BacklinkImportItem = z.infer<typeof backlinkImportItemSchema>

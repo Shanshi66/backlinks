@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX `backlinks_url_unique` ON `backlinks` (`url`);

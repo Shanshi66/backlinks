@@ -82,3 +82,7 @@
 ## category 字段修改类型
 
 backlink schema 中category 字段改为枚举类型，枚举值可以为：Open Source, Dev Tool, AI Tool, Boilerplates, Anything, Directories
+
+## 增加 backlink 导入导出功能
+
+对于 backlink Library， 支持批量导入导出，导入导出格式为 json，在 Add Backlink 按钮旁边新增导入导出按钮。

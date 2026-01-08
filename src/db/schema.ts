@@ -4,7 +4,7 @@ import { relations } from 'drizzle-orm'
 // 外链表
 export const backlinks = sqliteTable('backlinks', {
   id: text('id').primaryKey(),
-  url: text('url').notNull(),
+  url: text('url').notNull().unique(),
   title: text('title').notNull(),
   dr: integer('dr'), // Domain Rating 0-100
   traffic: integer('traffic').notNull().default(0),
