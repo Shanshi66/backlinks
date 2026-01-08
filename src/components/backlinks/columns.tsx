@@ -6,12 +6,6 @@ import { Badge } from '@/components/ui/badge'
 
 const columnHelper = createColumnHelper<Backlink>()
 
-// Helper functions
-const truncateUrl = (url: string, maxLength = 40) => {
-  if (url.length <= maxLength) return url
-  return url.substring(0, maxLength) + '...'
-}
-
 const truncateText = (text: string | null, maxLength = 30) => {
   if (!text) return '-'
   if (text.length <= maxLength) return text
@@ -56,25 +50,21 @@ export const createBacklinksColumns = (
   onEdit: (backlink: Backlink) => void,
   onDelete: (backlink: Backlink) => void,
 ) => [
-  columnHelper.accessor('url', {
-    header: 'URL',
+  columnHelper.accessor('title', {
+    header: 'Title',
     size: 250,
-    cell: ({ getValue }) => (
+    cell: ({ row }) => (
       <a
-        href={getValue()}
+        href={row.original.url}
         target="_blank"
         rel="noopener noreferrer"
-        className="flex items-center gap-1 text-primary hover:underline"
-        title={getValue()}
+        className="flex items-center gap-1 font-medium text-primary hover:underline"
+        title={row.original.url}
       >
-        {truncateUrl(getValue())}
+        {row.original.title}
         <ExternalLinkIcon className="h-3 w-3 shrink-0" />
       </a>
     ),
-  }),
-  columnHelper.accessor('title', {
-    header: 'Title',
-    cell: ({ getValue }) => <span className="font-medium">{getValue()}</span>,
   }),
   columnHelper.accessor('dr', {
     header: 'DR',

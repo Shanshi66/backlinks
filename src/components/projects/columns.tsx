@@ -30,12 +30,6 @@ export type ProjectBacklinkItem = {
 
 const columnHelper = createColumnHelper<ProjectBacklinkItem>()
 
-// Helper functions
-const truncateUrl = (url: string, maxLength = 35) => {
-  if (url.length <= maxLength) return url
-  return url.substring(0, maxLength) + '...'
-}
-
 const formatPrice = (price: number | null) => {
   if (price === null) return '-'
   return `$${price.toFixed(2)}`
@@ -100,25 +94,21 @@ export const createProjectBacklinksColumns = (
   onStatusChange: (backlinkId: string, status: Status) => void,
   isUpdating: string | null,
 ) => [
-  columnHelper.accessor('backlink.url', {
-    header: 'URL',
-    size: 220,
-    cell: ({ getValue }) => (
-      <a
-        href={getValue()}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="flex items-center gap-1 text-primary hover:underline"
-        title={getValue()}
-      >
-        {truncateUrl(getValue())}
-        <ExternalLinkIcon className="h-3 w-3 flex-shrink-0" />
-      </a>
-    ),
-  }),
   columnHelper.accessor('backlink.title', {
     header: 'Title',
-    cell: ({ getValue }) => <span className="font-medium">{getValue()}</span>,
+    size: 250,
+    cell: ({ row }) => (
+      <a
+        href={row.original.backlink.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="flex items-center gap-1 font-medium text-primary hover:underline"
+        title={row.original.backlink.url}
+      >
+        {row.original.backlink.title}
+        <ExternalLinkIcon className="h-3 w-3 shrink-0" />
+      </a>
+    ),
   }),
   columnHelper.accessor('backlink.dr', {
     header: 'DR',
