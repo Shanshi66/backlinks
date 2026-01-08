@@ -45,14 +45,14 @@ export const createBacklinksColumns = (
   onDelete: (backlink: Backlink) => void,
 ) => [
   columnHelper.accessor('title', {
-    header: 'Title',
-    size: 250,
+    header: 'Name',
+    meta: { className: 'text-center' },
     cell: ({ row }) => (
       <a
         href={row.original.url}
         target="_blank"
         rel="noopener noreferrer"
-        className="flex items-center gap-1 font-medium text-primary hover:underline"
+        className="inline-flex items-center justify-center gap-1 font-medium text-primary hover:underline"
         title={row.original.url}
       >
         {row.original.title}
@@ -62,7 +62,6 @@ export const createBacklinksColumns = (
   }),
   columnHelper.accessor('dr', {
     header: 'DR',
-    size: 60,
     meta: { className: 'text-center' },
     cell: ({ getValue }) => {
       const dr = getValue()
@@ -75,29 +74,21 @@ export const createBacklinksColumns = (
   }),
   columnHelper.accessor('traffic', {
     header: 'Traffic',
-    size: 80,
+    meta: { className: 'text-center' },
     cell: ({ getValue }) => (
-      <div className="text-right">{formatTraffic(getValue())}</div>
+      <div className="text-center">{formatTraffic(getValue())}</div>
     ),
-  }),
-  columnHelper.accessor('category', {
-    header: 'Category',
-    size: 100,
-    cell: ({ getValue }) => {
-      const category = getValue()
-      return category ? <Badge variant="secondary">{category}</Badge> : '-'
-    },
   }),
   columnHelper.accessor('price', {
     header: 'Price',
-    size: 80,
+    meta: { className: 'text-center' },
     cell: ({ getValue }) => (
-      <div className="text-right">{formatPrice(getValue())}</div>
+      <div className="text-center">{formatPrice(getValue())}</div>
     ),
   }),
   columnHelper.accessor('priceType', {
     header: 'Price Type',
-    size: 100,
+    meta: { className: 'text-center' },
     cell: ({ getValue }) => (
       <div className="text-center">
         <Badge
@@ -111,7 +102,7 @@ export const createBacklinksColumns = (
   }),
   columnHelper.accessor('dofollow', {
     header: 'Dofollow',
-    size: 90,
+    meta: { className: 'text-center' },
     cell: ({ getValue }) => {
       const dofollow = getValue()
       return (
@@ -132,7 +123,7 @@ export const createBacklinksColumns = (
   }),
   columnHelper.accessor('account', {
     header: 'Account',
-    size: 100,
+    meta: { className: 'text-center' },
     cell: ({ getValue }) => {
       const account = getValue()
       return (
@@ -151,12 +142,24 @@ export const createBacklinksColumns = (
       )
     },
   }),
+  columnHelper.accessor('category', {
+    header: 'Category',
+    meta: { className: 'text-center' },
+    cell: ({ getValue }) => {
+      const category = getValue()
+      return (
+        <div className="text-center">
+          {category ? <Badge variant="secondary">{category}</Badge> : '-'}
+        </div>
+      )
+    },
+  }),
   columnHelper.display({
     id: 'actions',
-    header: () => <div className="text-right">Actions</div>,
-    size: 100,
+    meta: { className: 'text-center' },
+    header: 'Actions',
     cell: ({ row }) => (
-      <div className="flex items-center justify-end gap-1">
+      <div className="flex items-center justify-center gap-1">
         <Button
           variant="ghost"
           size="icon-sm"

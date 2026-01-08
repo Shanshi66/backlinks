@@ -95,14 +95,14 @@ export const createProjectBacklinksColumns = (
   isUpdating: string | null,
 ) => [
   columnHelper.accessor('backlink.title', {
-    header: 'Title',
-    size: 250,
+    header: 'Name',
+    meta: { className: 'text-center' },
     cell: ({ row }) => (
       <a
         href={row.original.backlink.url}
         target="_blank"
         rel="noopener noreferrer"
-        className="flex items-center gap-1 font-medium text-primary hover:underline"
+        className="inline-flex items-center justify-center gap-1 font-medium text-primary hover:underline"
         title={row.original.backlink.url}
       >
         {row.original.backlink.title}
@@ -112,7 +112,7 @@ export const createProjectBacklinksColumns = (
   }),
   columnHelper.accessor('backlink.dr', {
     header: 'DR',
-    size: 60,
+    meta: { className: 'text-center' },
     cell: ({ getValue }) => {
       const dr = getValue()
       return (
@@ -124,29 +124,21 @@ export const createProjectBacklinksColumns = (
   }),
   columnHelper.accessor('backlink.traffic', {
     header: 'Traffic',
-    size: 80,
+    meta: { className: 'text-center' },
     cell: ({ getValue }) => (
-      <div className="text-right">{formatTraffic(getValue())}</div>
+      <div className="text-center">{formatTraffic(getValue())}</div>
     ),
-  }),
-  columnHelper.accessor('backlink.category', {
-    header: 'Category',
-    size: 100,
-    cell: ({ getValue }) => {
-      const category = getValue()
-      return category ? <Badge variant="secondary">{category}</Badge> : '-'
-    },
   }),
   columnHelper.accessor('backlink.price', {
     header: 'Price',
-    size: 80,
+    meta: { className: 'text-center' },
     cell: ({ getValue }) => (
-      <div className="text-right">{formatPrice(getValue())}</div>
+      <div className="text-center">{formatPrice(getValue())}</div>
     ),
   }),
   columnHelper.accessor('backlink.priceType', {
     header: 'Price Type',
-    size: 100,
+    meta: { className: 'text-center' },
     cell: ({ getValue }) => (
       <div className="text-center">
         <Badge
@@ -160,20 +152,32 @@ export const createProjectBacklinksColumns = (
   }),
   columnHelper.accessor('status', {
     header: 'Status',
-    size: 100,
+    meta: { className: 'text-center' },
     cell: ({ getValue }) => (
       <div className="text-center">{getStatusBadge(getValue())}</div>
     ),
   }),
+  columnHelper.accessor('backlink.category', {
+    header: 'Category',
+    meta: { className: 'text-center' },
+    cell: ({ getValue }) => {
+      const category = getValue()
+      return (
+        <div className="text-center">
+          {category ? <Badge variant="secondary">{category}</Badge> : '-'}
+        </div>
+      )
+    },
+  }),
   columnHelper.display({
     id: 'actions',
-    header: () => <div className="text-right">Actions</div>,
-    size: 130,
+    meta: { className: 'text-center' },
+    header: 'Actions',
     cell: ({ row }) => {
       const pb = row.original
       const isItemUpdating = isUpdating === pb.backlinkId
       return (
-        <div className="flex items-center justify-end gap-1">
+        <div className="flex items-center justify-center gap-1">
           {pb.status === 'PENDING' && (
             <>
               <Button
