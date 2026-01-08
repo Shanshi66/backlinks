@@ -10,6 +10,7 @@ export default [
   {
     rules: {
       '@typescript-eslint/no-deprecated': 'error',
+      '@typescript-eslint/no-explicit-any': 'error',
     },
   },
 ]
