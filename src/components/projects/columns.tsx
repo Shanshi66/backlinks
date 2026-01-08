@@ -21,7 +21,7 @@ export type ProjectBacklinkItem = {
     url: string
     title: string
     dr: number | null
-    traffic: number
+    traffic: number | null
     category: string | null
     price: number | null
     priceType: PriceType
@@ -39,11 +39,6 @@ const truncateUrl = (url: string, maxLength = 35) => {
 const formatPrice = (price: number | null) => {
   if (price === null) return '-'
   return `$${price.toFixed(2)}`
-}
-
-const formatDate = (dateStr: string | null) => {
-  if (!dateStr) return '-'
-  return new Date(dateStr).toLocaleDateString()
 }
 
 const getStatusBadge = (status: Status) => {
@@ -91,7 +86,8 @@ const getDrClassName = (dr: number | null) => {
   return ''
 }
 
-const formatTraffic = (traffic: number) => {
+const formatTraffic = (traffic: number | null) => {
+  if (traffic === null || isNaN(traffic)) return '0'
   if (traffic < 1000) return traffic.toString()
   if (traffic < 1_000_000)
     return `${(traffic / 1000).toFixed(1).replace(/\.0$/, '')}K`
@@ -177,13 +173,6 @@ export const createProjectBacklinksColumns = (
     size: 100,
     cell: ({ getValue }) => (
       <div className="text-center">{getStatusBadge(getValue())}</div>
-    ),
-  }),
-  columnHelper.accessor('submittedAt', {
-    header: 'Submitted',
-    size: 100,
-    cell: ({ getValue }) => (
-      <span className="text-muted-foreground">{formatDate(getValue())}</span>
     ),
   }),
   columnHelper.display({
