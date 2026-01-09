@@ -17,6 +17,6 @@ coverage
 # Localflare generated files
 .localflare/
 
-.env.*
-
-.chat
+.env
+.env.development
+.env.production
