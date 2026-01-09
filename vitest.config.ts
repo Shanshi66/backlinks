@@ -14,13 +14,10 @@ export default defineWorkersConfig(async () => {
   return {
     plugins: [
       tsconfigPaths(),
-      // 关键：添加 Istanbul 插桩插件
       istanbul({
         include: ['src/**/*'],
         exclude: ['node_modules', 'tests/', 'src/**/*.test.ts'],
         extension: ['.ts', '.tsx'],
-        requireEnv: false, // 强制开启插桩，不依赖环境变量
-        forceBuildInstrument: true,
       }),
     ],
     test: {
@@ -30,7 +27,6 @@ export default defineWorkersConfig(async () => {
       coverage: {
         enabled: true,
         provider: 'istanbul' as const,
-        all: true, // 包含所有文件，检测未被测试覆盖的文件
         include: ['src/**/*.ts'],
         exclude: [
           'src/**/*.test.ts',
@@ -45,24 +41,16 @@ export default defineWorkersConfig(async () => {
         reporter: ['text', 'html', 'json'],
         reportsDirectory: './coverage',
       },
-      // 关键：强制内联服务端依赖，确保代码经过转换管道
-      server: {
-        deps: {
-          inline: [/src\/.*/], // 强制内联 src 目录
-        },
-      },
       poolOptions: {
         workers: {
           main: './tests/test-worker.ts',
           wrangler: { configPath: './wrangler.jsonc' },
           miniflare: {
             bindings: { TEST_MIGRATIONS: migrations },
-            compatibilityFlags: ['nodejs_compat'],
           },
         },
       },
     },
-    // 确保 Source Map 开启
     build: {
       sourcemap: true,
     },
