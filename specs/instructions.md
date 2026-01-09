@@ -86,3 +86,16 @@ backlink schema 中category 字段改为枚举类型，枚举值可以为：Open
 ## 增加 backlink 导入导出功能
 
 对于 backlink Library， 支持批量导入导出，导入导出格式为 json，在 Add Backlink 按钮旁边新增导入导出按钮。
+
+## 增加 waiting 状态
+
+projectBacklinks 表中的 status 字段增加 waiting 状态，表示外链已经提交了，但是可能还没有被收录，等待验证。
+
+状态流转:
+
+1. 正常:pending -> waiting -> submitted
+2. 跳过:pending -> skipped
+
+## 增加 coverage test
+
+使用 ref 查看 vitest 文档，特别是 coverage 相关文档，给目前的代码库增加 coverage test

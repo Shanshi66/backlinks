@@ -1,3 +1,1 @@
 # Backlinks Tracker
-
-## Setup
