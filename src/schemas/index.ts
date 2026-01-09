@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { backlinks, projectBacklinks } from '@/db/schema'
 
 // ============================================
 // Backlink Form Schema
@@ -24,17 +25,7 @@ export const backlinkFormSchema = z.object({
         .nullable(),
     )
     .optional(),
-  category: z
-    .enum([
-      'Open Source',
-      'Dev Tool',
-      'AI Tool',
-      'Boilerplates',
-      'Anything',
-      'Directories',
-    ])
-    .optional()
-    .nullable(),
+  category: z.enum(backlinks.category.enumValues).optional().nullable(),
   price: z
     .union([z.string(), z.number(), z.null()])
     .transform((val) => {
@@ -44,11 +35,11 @@ export const backlinkFormSchema = z.object({
     })
     .pipe(z.number().min(0, 'Price must be non-negative').nullable())
     .optional(),
-  priceType: z.enum(['Free', 'Mixed', 'Paid'], {
+  priceType: z.enum(backlinks.priceType.enumValues, {
     message: 'Price type is required',
   }),
   dofollow: z.boolean().default(false),
-  account: z.enum(['required', 'optional'], {
+  account: z.enum(backlinks.account.enumValues, {
     message: 'Account type is required',
   }),
   traffic: z
@@ -101,19 +92,10 @@ export type ProjectFormValues = z.infer<typeof projectFormSchema>
 // ============================================
 export const backlinksFiltersSchema = z.object({
   search: z.string().default(''),
-  category: z
-    .enum([
-      'Open Source',
-      'Dev Tool',
-      'AI Tool',
-      'Boilerplates',
-      'Anything',
-      'Directories',
-    ])
-    .optional(),
-  priceType: z.enum(['Free', 'Mixed', 'Paid']).optional(),
+  category: z.enum(backlinks.category.enumValues).optional(),
+  priceType: z.enum(backlinks.priceType.enumValues).optional(),
   dofollow: z.boolean().optional(),
-  account: z.enum(['required', 'optional']).optional(),
+  account: z.enum(backlinks.account.enumValues).optional(),
   sortBy: z
     .enum(['dr', 'price', 'createdAt', 'title', 'traffic'])
     .default('createdAt'),
@@ -127,20 +109,11 @@ export type BacklinksFiltersValues = z.infer<typeof backlinksFiltersSchema>
 // ============================================
 export const projectBacklinksFiltersSchema = z.object({
   search: z.string().default(''),
-  status: z.enum(['PENDING', 'WAITING', 'SUBMITTED', 'SKIPPED']).optional(),
-  category: z
-    .enum([
-      'Open Source',
-      'Dev Tool',
-      'AI Tool',
-      'Boilerplates',
-      'Anything',
-      'Directories',
-    ])
-    .optional(),
-  priceType: z.enum(['Free', 'Mixed', 'Paid']).optional(),
+  status: z.enum(projectBacklinks.status.enumValues).optional(),
+  category: z.enum(backlinks.category.enumValues).optional(),
+  priceType: z.enum(backlinks.priceType.enumValues).optional(),
   dofollow: z.boolean().optional(),
-  account: z.enum(['required', 'optional']).optional(),
+  account: z.enum(backlinks.account.enumValues).optional(),
   sortBy: z
     .enum(['dr', 'price', 'title', 'traffic', 'status', 'submittedAt'])
     .default('title'),
@@ -159,21 +132,11 @@ export const backlinkImportItemSchema = z.object({
   title: z.string().min(1, 'Title is required').max(200, 'Title too long'),
   dr: z.number().min(0).max(100).nullable().optional(),
   traffic: z.number().min(0).nullable().optional(),
-  category: z
-    .enum([
-      'Open Source',
-      'Dev Tool',
-      'AI Tool',
-      'Boilerplates',
-      'Anything',
-      'Directories',
-    ])
-    .nullable()
-    .optional(),
+  category: z.enum(backlinks.category.enumValues).nullable().optional(),
   price: z.number().min(0).nullable().optional(),
-  priceType: z.enum(['Free', 'Mixed', 'Paid']),
+  priceType: z.enum(backlinks.priceType.enumValues),
   dofollow: z.boolean(),
-  account: z.enum(['required', 'optional']),
+  account: z.enum(backlinks.account.enumValues),
   notes: z.string().nullable().optional(),
 })
 
