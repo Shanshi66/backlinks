@@ -1,17 +1,26 @@
 import { env } from 'cloudflare:test'
-import { eq, sql } from 'drizzle-orm'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { Database } from '@/db'
 import { backlinks, createDb, projectBacklinks, projects } from '@/db'
+import {
+  createBacklink,
+  deleteBacklink,
+  exportBacklinks,
+  getBacklink,
+  getBacklinkProjectCount,
+  importBacklinks,
+  listBacklinks,
+  updateBacklink,
+} from '@/server/backlinks'
 
 /**
- * Backlinks CRUD tests
+ * Backlinks Handler Functions Tests
  *
- * These tests verify the database operations for backlinks management.
+ * These tests verify the pure handler functions for backlinks management.
  * They run in the Cloudflare Workers runtime using the D1 database.
  */
 
-describe('Backlinks Database Operations', () => {
+describe('Backlinks Handler Functions', () => {
   let db: Database
 
   beforeEach(async () => {
@@ -30,310 +39,135 @@ describe('Backlinks Database Operations', () => {
     await db.delete(projects).execute()
   })
 
-  describe('Create backlink', () => {
-    it('should create a new backlink with all fields', async () => {
-      const id = crypto.randomUUID()
-      const now = new Date().toISOString()
-
-      await db.insert(backlinks).values({
-        id,
-        url: 'https://example.com',
-        title: 'Example Site',
-        dr: 50,
-        category: 'Dev Tool',
-        price: 99.99,
-        priceType: 'Paid',
-        notes: 'Test notes',
-        createdAt: now,
-        updatedAt: now,
-      })
-
-      const result = await db
-        .select()
-        .from(backlinks)
-        .where(eq(backlinks.id, id))
-
-      expect(result).toHaveLength(1)
-      expect(result[0]).toMatchObject({
-        id,
-        url: 'https://example.com',
-        title: 'Example Site',
-        dr: 50,
-        category: 'Dev Tool',
-        price: 99.99,
-        notes: 'Test notes',
-      })
+  describe('listBacklinks', () => {
+    it('should return empty result when no backlinks exist', async () => {
+      const result = await listBacklinks(db, {})
+      expect(result.items).toEqual([])
+      expect(result.total).toBe(0)
     })
 
-    it('should create a backlink with minimal fields', async () => {
-      const id = crypto.randomUUID()
-      const now = new Date().toISOString()
-
-      await db.insert(backlinks).values({
-        id,
-        url: 'https://minimal.com',
-        title: 'Minimal',
-        priceType: 'Free',
-        createdAt: now,
-        updatedAt: now,
-      })
-
-      const result = await db
-        .select()
-        .from(backlinks)
-        .where(eq(backlinks.id, id))
-
-      expect(result).toHaveLength(1)
-      expect(result[0].dr).toBeNull()
-      expect(result[0].category).toBeNull()
-      expect(result[0].price).toBeNull()
-    })
-
-    it('should auto-create project_backlinks for existing projects', async () => {
-      // Create two projects first
-      const project1Id = crypto.randomUUID()
-      const project2Id = crypto.randomUUID()
-      const now = new Date().toISOString()
-
-      await db.insert(projects).values([
-        { id: project1Id, name: 'Project 1', createdAt: now, updatedAt: now },
-        { id: project2Id, name: 'Project 2', createdAt: now, updatedAt: now },
-      ])
-
-      // Create a backlink
-      const backlinkId = crypto.randomUUID()
-      await db.insert(backlinks).values({
-        id: backlinkId,
-        url: 'https://example.com',
-        title: 'Example',
-        priceType: 'Free',
-        createdAt: now,
-        updatedAt: now,
-      })
-
-      // Simulate auto-sync: create project_backlinks for all projects
-      const allProjects = await db.select({ id: projects.id }).from(projects)
-      const projectBacklinkRecords = allProjects.map((project) => ({
-        id: crypto.randomUUID(),
-        projectId: project.id,
-        backlinkId: backlinkId,
-        status: 'PENDING' as const,
-        createdAt: now,
-        updatedAt: now,
-      }))
-
-      await db.insert(projectBacklinks).values(projectBacklinkRecords)
-
-      // Verify
-      const pbResults = await db
-        .select()
-        .from(projectBacklinks)
-        .where(eq(projectBacklinks.backlinkId, backlinkId))
-
-      expect(pbResults).toHaveLength(2)
-      expect(pbResults.every((pb) => pb.status === 'PENDING')).toBe(true)
-    })
-  })
-
-  describe('Read backlinks', () => {
-    it('should list all backlinks', async () => {
-      const now = new Date().toISOString()
-
-      await db.insert(backlinks).values([
-        {
-          id: crypto.randomUUID(),
-          url: 'https://site1.com',
-          title: 'Site 1',
+    it('should return paginated results', async () => {
+      // Create 5 backlinks
+      for (let i = 0; i < 5; i++) {
+        await createBacklink(db, {
+          url: `https://example${i}.com`,
+          title: `Example ${i}`,
           priceType: 'Free',
-          createdAt: now,
-          updatedAt: now,
-        },
-        {
-          id: crypto.randomUUID(),
-          url: 'https://site2.com',
-          title: 'Site 2',
-          priceType: 'Free',
-          createdAt: now,
-          updatedAt: now,
-        },
-      ])
+          dofollow: true,
+          account: 'required',
+        })
+      }
 
-      const result = await db.select().from(backlinks)
+      const result = await listBacklinks(db, { page: 1, limit: 2 })
 
-      expect(result).toHaveLength(2)
+      expect(result.items).toHaveLength(2)
+      expect(result.total).toBe(5)
+      expect(result.totalPages).toBe(3)
     })
 
-    it('should get a single backlink by ID', async () => {
-      const id = crypto.randomUUID()
-      const now = new Date().toISOString()
-
-      await db.insert(backlinks).values({
-        id,
-        url: 'https://single.com',
-        title: 'Single Site',
+    it('should filter by search term', async () => {
+      await createBacklink(db, {
+        url: 'https://apple.com',
+        title: 'Apple Site',
         priceType: 'Free',
-        createdAt: now,
-        updatedAt: now,
+        dofollow: true,
+        account: 'required',
+      })
+      await createBacklink(db, {
+        url: 'https://banana.com',
+        title: 'Banana Site',
+        priceType: 'Free',
+        dofollow: true,
+        account: 'required',
       })
 
-      const result = await db
-        .select()
-        .from(backlinks)
-        .where(eq(backlinks.id, id))
+      const result = await listBacklinks(db, { search: 'apple' })
 
-      expect(result).toHaveLength(1)
-      expect(result[0].title).toBe('Single Site')
+      expect(result.items).toHaveLength(1)
+      expect(result.items[0].title).toBe('Apple Site')
     })
 
     it('should filter by category', async () => {
-      const now = new Date().toISOString()
+      await createBacklink(db, {
+        url: 'https://tech.com',
+        title: 'Tech Site',
+        category: 'Dev Tool',
+        priceType: 'Free',
+        dofollow: true,
+        account: 'required',
+      })
+      await createBacklink(db, {
+        url: 'https://health.com',
+        title: 'Health Site',
+        category: 'AI Tool',
+        priceType: 'Free',
+        dofollow: true,
+        account: 'required',
+      })
 
-      await db.insert(backlinks).values([
-        {
-          id: crypto.randomUUID(),
-          url: 'https://tech1.com',
-          title: 'Tech 1',
-          category: 'Dev Tool',
-          priceType: 'Free',
-          createdAt: now,
-          updatedAt: now,
-        },
-        {
-          id: crypto.randomUUID(),
-          url: 'https://finance1.com',
-          title: 'Finance 1',
-          category: 'AI Tool',
-          priceType: 'Free',
-          createdAt: now,
-          updatedAt: now,
-        },
-      ])
+      const result = await listBacklinks(db, { category: 'Dev Tool' })
 
-      const result = await db
-        .select()
-        .from(backlinks)
-        .where(eq(backlinks.category, 'Dev Tool'))
-
-      expect(result).toHaveLength(1)
-      expect(result[0].title).toBe('Tech 1')
+      expect(result.items).toHaveLength(1)
+      expect(result.items[0].category).toBe('Dev Tool')
     })
 
-    it('should get distinct categories', async () => {
-      const now = new Date().toISOString()
+    it('should filter by dofollow', async () => {
+      await createBacklink(db, {
+        url: 'https://dofollow.com',
+        title: 'Dofollow',
+        priceType: 'Free',
+        dofollow: true,
+        account: 'required',
+      })
+      await createBacklink(db, {
+        url: 'https://nofollow.com',
+        title: 'Nofollow',
+        priceType: 'Free',
+        dofollow: false,
+        account: 'required',
+      })
 
-      await db.insert(backlinks).values([
-        {
-          id: crypto.randomUUID(),
-          url: 'https://tech1.com',
-          title: 'Tech 1',
-          category: 'Dev Tool',
-          priceType: 'Free',
-          createdAt: now,
-          updatedAt: now,
-        },
-        {
-          id: crypto.randomUUID(),
-          url: 'https://tech2.com',
-          title: 'Tech 2',
-          category: 'Dev Tool',
-          priceType: 'Free',
-          createdAt: now,
-          updatedAt: now,
-        },
-        {
-          id: crypto.randomUUID(),
-          url: 'https://finance1.com',
-          title: 'Finance 1',
-          category: 'AI Tool',
-          priceType: 'Free',
-          createdAt: now,
-          updatedAt: now,
-        },
-      ])
+      const result = await listBacklinks(db, { dofollow: true })
 
-      const result = await db
-        .selectDistinct({ category: backlinks.category })
-        .from(backlinks)
-        .where(
-          sql`${backlinks.category} IS NOT NULL AND ${backlinks.category} != ''`,
-        )
-
-      const categories = result.map((r) => r.category).filter(Boolean)
-
-      expect(categories).toHaveLength(2)
-      expect(categories).toContain('Dev Tool')
-      expect(categories).toContain('AI Tool')
+      expect(result.items).toHaveLength(1)
+      expect(result.items[0].dofollow).toBe(1)
     })
   })
 
-  describe('Update backlink', () => {
-    it('should update backlink fields', async () => {
-      const id = crypto.randomUUID()
-      const now = new Date().toISOString()
-
-      await db.insert(backlinks).values({
-        id,
-        url: 'https://old.com',
-        title: 'Old Title',
-        dr: 30,
-        priceType: 'Free',
-        createdAt: now,
-        updatedAt: now,
+  describe('createBacklink', () => {
+    it('should create a new backlink with all fields', async () => {
+      const result = await createBacklink(db, {
+        url: 'https://example.com',
+        title: 'Example Site',
+        dr: 50,
+        traffic: 10000,
+        category: 'Dev Tool',
+        price: 100,
+        priceType: 'Paid',
+        dofollow: true,
+        account: 'required',
+        notes: 'Test notes',
       })
 
-      await db
-        .update(backlinks)
-        .set({
-          url: 'https://new.com',
-          title: 'New Title',
-          dr: 70,
-          updatedAt: new Date().toISOString(),
-        })
-        .where(eq(backlinks.id, id))
+      expect(result.id).toBeDefined()
 
-      const result = await db
-        .select()
-        .from(backlinks)
-        .where(eq(backlinks.id, id))
-
-      expect(result[0]).toMatchObject({
-        url: 'https://new.com',
-        title: 'New Title',
-        dr: 70,
-      })
-    })
-  })
-
-  describe('Delete backlink', () => {
-    it('should delete a backlink', async () => {
-      const id = crypto.randomUUID()
-      const now = new Date().toISOString()
-
-      await db.insert(backlinks).values({
-        id,
-        url: 'https://delete.com',
-        title: 'To Delete',
-        priceType: 'Free',
-        createdAt: now,
-        updatedAt: now,
-      })
-
-      await db.delete(backlinks).where(eq(backlinks.id, id))
-
-      const result = await db
-        .select()
-        .from(backlinks)
-        .where(eq(backlinks.id, id))
-
-      expect(result).toHaveLength(0)
+      const backlink = await getBacklink(db, result.id)
+      expect(backlink.url).toBe('https://example.com')
+      expect(backlink.title).toBe('Example Site')
+      expect(backlink.dr).toBe(50)
+      expect(backlink.traffic).toBe(10000)
+      expect(backlink.category).toBe('Dev Tool')
+      expect(backlink.price).toBe(100)
+      expect(backlink.priceType).toBe('Paid')
+      expect(backlink.dofollow).toBe(1)
+      expect(backlink.account).toBe('required')
+      expect(backlink.notes).toBe('Test notes')
     })
 
-    it('should cascade delete project_backlinks when backlink is deleted', async () => {
+    it('should auto-sync with existing projects', async () => {
+      // First create a project
       const now = new Date().toISOString()
       const projectId = crypto.randomUUID()
-      const backlinkId = crypto.randomUUID()
-
-      // Create project
       await db.insert(projects).values({
         id: projectId,
         name: 'Test Project',
@@ -341,84 +175,188 @@ describe('Backlinks Database Operations', () => {
         updatedAt: now,
       })
 
-      // Create backlink
-      await db.insert(backlinks).values({
-        id: backlinkId,
-        url: 'https://cascade.com',
-        title: 'Cascade Test',
+      // Create a backlink
+      const result = await createBacklink(db, {
+        url: 'https://example.com',
+        title: 'Example',
         priceType: 'Free',
-        createdAt: now,
-        updatedAt: now,
+        dofollow: true,
+        account: 'required',
       })
 
-      // Create project_backlink association
-      await db.insert(projectBacklinks).values({
-        id: crypto.randomUUID(),
-        projectId,
-        backlinkId,
-        status: 'PENDING',
-        createdAt: now,
-        updatedAt: now,
-      })
-
-      // Delete backlink
-      await db.delete(backlinks).where(eq(backlinks.id, backlinkId))
-
-      // Verify cascade delete
-      const pbResult = await db
-        .select()
-        .from(projectBacklinks)
-        .where(eq(projectBacklinks.backlinkId, backlinkId))
-
-      expect(pbResult).toHaveLength(0)
+      // Check that project_backlink was created
+      const count = await getBacklinkProjectCount(db, result.id)
+      expect(count).toBe(1)
     })
   })
 
-  describe('Count operations', () => {
-    it('should count projects affected by a backlink', async () => {
-      const now = new Date().toISOString()
-      const backlinkId = crypto.randomUUID()
-
-      // Create backlink
-      await db.insert(backlinks).values({
-        id: backlinkId,
-        url: 'https://count.com',
-        title: 'Count Test',
+  describe('getBacklink', () => {
+    it('should return a backlink by ID', async () => {
+      const created = await createBacklink(db, {
+        url: 'https://example.com',
+        title: 'Example',
         priceType: 'Free',
-        createdAt: now,
-        updatedAt: now,
+        dofollow: true,
+        account: 'required',
       })
 
-      // Create 3 projects
-      const projectIds = [
-        crypto.randomUUID(),
-        crypto.randomUUID(),
-        crypto.randomUUID(),
-      ]
-      for (const pid of projectIds) {
-        await db.insert(projects).values({
-          id: pid,
-          name: `Project ${pid}`,
-          createdAt: now,
-          updatedAt: now,
-        })
+      const backlink = await getBacklink(db, created.id)
 
-        await db.insert(projectBacklinks).values({
-          id: crypto.randomUUID(),
-          projectId: pid,
-          backlinkId,
-          status: 'PENDING',
-          createdAt: now,
-          updatedAt: now,
-        })
-      }
+      expect(backlink.id).toBe(created.id)
+      expect(backlink.url).toBe('https://example.com')
+    })
 
-      const result = await db
-        .select({ count: sql<number>`count(*)` })
-        .from(projectBacklinks)
-        .where(eq(projectBacklinks.backlinkId, backlinkId))
+    it('should throw error for non-existent backlink', async () => {
+      await expect(getBacklink(db, 'non-existent-id')).rejects.toThrow(
+        'Backlink not found',
+      )
+    })
+  })
 
-      expect(result[0]?.count).toBe(3)
+  describe('updateBacklink', () => {
+    it('should update backlink fields', async () => {
+      const created = await createBacklink(db, {
+        url: 'https://original.com',
+        title: 'Original',
+        priceType: 'Free',
+        dofollow: true,
+        account: 'required',
+      })
+
+      await updateBacklink(db, {
+        id: created.id,
+        url: 'https://updated.com',
+        title: 'Updated',
+        dr: 60,
+        priceType: 'Paid',
+        price: 200,
+        dofollow: false,
+        account: 'optional',
+      })
+
+      const backlink = await getBacklink(db, created.id)
+      expect(backlink.url).toBe('https://updated.com')
+      expect(backlink.title).toBe('Updated')
+      expect(backlink.dr).toBe(60)
+      expect(backlink.priceType).toBe('Paid')
+      expect(backlink.price).toBe(200)
+      expect(backlink.dofollow).toBe(0)
+      expect(backlink.account).toBe('optional')
+    })
+  })
+
+  describe('deleteBacklink', () => {
+    it('should delete a backlink', async () => {
+      const created = await createBacklink(db, {
+        url: 'https://example.com',
+        title: 'To Delete',
+        priceType: 'Free',
+        dofollow: true,
+        account: 'required',
+      })
+
+      await deleteBacklink(db, created.id)
+
+      await expect(getBacklink(db, created.id)).rejects.toThrow(
+        'Backlink not found',
+      )
+    })
+  })
+
+  describe('exportBacklinks', () => {
+    it('should export all backlinks', async () => {
+      await createBacklink(db, {
+        url: 'https://a.com',
+        title: 'Site A',
+        priceType: 'Free',
+        dofollow: true,
+        account: 'required',
+      })
+      await createBacklink(db, {
+        url: 'https://b.com',
+        title: 'Site B',
+        priceType: 'Paid',
+        price: 100,
+        dofollow: false,
+        account: 'optional',
+      })
+
+      const result = await exportBacklinks(db)
+
+      expect(result).toHaveLength(2)
+      // Should be ordered by title
+      expect(result[0].title).toBe('Site A')
+      expect(result[1].title).toBe('Site B')
+      // Should have correct format
+      expect(result[0].dofollow).toBe(true)
+      expect(result[1].dofollow).toBe(false)
+    })
+  })
+
+  describe('importBacklinks', () => {
+    it('should import multiple backlinks', async () => {
+      const result = await importBacklinks(db, {
+        backlinks: [
+          {
+            url: 'https://import1.com',
+            title: 'Import 1',
+            priceType: 'Free',
+            dofollow: true,
+            account: 'required',
+          },
+          {
+            url: 'https://import2.com',
+            title: 'Import 2',
+            priceType: 'Paid',
+            price: 50,
+            dofollow: false,
+            account: 'optional',
+          },
+        ],
+      })
+
+      expect(result.success).toBe(2)
+      expect(result.skipped).toBe(0)
+      expect(result.failed).toBe(0)
+
+      const all = await listBacklinks(db, {})
+      expect(all.total).toBe(2)
+    })
+
+    it('should skip duplicate URLs', async () => {
+      // Create existing backlink
+      await createBacklink(db, {
+        url: 'https://existing.com',
+        title: 'Existing',
+        priceType: 'Free',
+        dofollow: true,
+        account: 'required',
+      })
+
+      const result = await importBacklinks(db, {
+        backlinks: [
+          {
+            url: 'https://existing.com',
+            title: 'Duplicate',
+            priceType: 'Free',
+            dofollow: true,
+            account: 'required',
+          },
+          {
+            url: 'https://new.com',
+            title: 'New',
+            priceType: 'Free',
+            dofollow: true,
+            account: 'required',
+          },
+        ],
+      })
+
+      expect(result.success).toBe(1)
+      expect(result.skipped).toBe(1)
+
+      const all = await listBacklinks(db, {})
+      expect(all.total).toBe(2)
     })
   })
 })
