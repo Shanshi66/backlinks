@@ -63,6 +63,7 @@ type ProjectBacklinkItem = {
 type Stats = {
   total: number
   pending: number
+  waiting: number
   submitted: number
   skipped: number
 }
@@ -102,6 +103,7 @@ function ProjectDetailPage() {
   const [stats, setStats] = useState<Stats>({
     total: 0,
     pending: 0,
+    waiting: 0,
     submitted: 0,
     skipped: 0,
   })
@@ -337,14 +339,17 @@ function ProjectDetailPage() {
       })
 
       // Update local state
+      const shouldRecordSubmission =
+        status === 'WAITING' || status === 'SUBMITTED'
       setBacklinks((prev) =>
         prev.map((pb) =>
           pb.backlinkId === backlinkId
             ? {
                 ...pb,
                 status,
-                submittedAt:
-                  status === 'SUBMITTED' ? new Date().toISOString() : null,
+                submittedAt: shouldRecordSubmission
+                  ? new Date().toISOString()
+                  : null,
               }
             : pb,
         ),
@@ -356,9 +361,11 @@ function ProjectDetailPage() {
       const statusLabel =
         status === 'SUBMITTED'
           ? 'submitted'
-          : status === 'SKIPPED'
-            ? 'skipped'
-            : 'pending'
+          : status === 'WAITING'
+            ? 'waiting'
+            : status === 'SKIPPED'
+              ? 'skipped'
+              : 'pending'
       toast.success(`Marked as ${statusLabel}`)
     } catch {
       toast.error('Failed to update status')

@@ -4,6 +4,7 @@ import {
   ChevronDownIcon,
   ChevronUpIcon,
   ChevronsUpDownIcon,
+  ClockIcon,
   ExternalLinkIcon,
   FilterIcon,
   SkipForwardIcon,
@@ -171,6 +172,12 @@ const getStatusBadge = (status: Status) => {
           Pending
         </Badge>
       )
+    case 'WAITING':
+      return (
+        <Badge variant="outline" className="text-blue-600 border-blue-600">
+          Waiting
+        </Badge>
+      )
     case 'SUBMITTED':
       return (
         <Badge variant="default" className="bg-green-600">
@@ -308,6 +315,7 @@ export const createProjectBacklinksColumns = (
         title="Status"
         options={[
           { value: 'PENDING' as Status, label: 'Pending' },
+          { value: 'WAITING' as Status, label: 'Waiting' },
           { value: 'SUBMITTED' as Status, label: 'Submitted' },
           { value: 'SKIPPED' as Status, label: 'Skipped' },
         ]}
@@ -424,12 +432,12 @@ export const createProjectBacklinksColumns = (
               <Button
                 variant="ghost"
                 size="icon-sm"
-                onClick={() => onStatusChange(pb.backlinkId, 'SUBMITTED')}
-                title="Mark as Submitted"
+                onClick={() => onStatusChange(pb.backlinkId, 'WAITING')}
+                title="Mark as Waiting"
                 disabled={isItemUpdating}
-                className="text-green-600 hover:text-green-600"
+                className="text-blue-600 hover:text-blue-600"
               >
-                <CheckIcon className="h-4 w-4" />
+                <ClockIcon className="h-4 w-4" />
               </Button>
               <Button
                 variant="ghost"
@@ -442,6 +450,18 @@ export const createProjectBacklinksColumns = (
                 <SkipForwardIcon className="h-4 w-4" />
               </Button>
             </>
+          )}
+          {pb.status === 'WAITING' && (
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              onClick={() => onStatusChange(pb.backlinkId, 'SUBMITTED')}
+              title="Confirm Submitted"
+              disabled={isItemUpdating}
+              className="text-green-600 hover:text-green-600"
+            >
+              <CheckIcon className="h-4 w-4" />
+            </Button>
           )}
           {(pb.status === 'SUBMITTED' || pb.status === 'SKIPPED') && (
             <Button

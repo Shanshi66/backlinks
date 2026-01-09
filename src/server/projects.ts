@@ -305,6 +305,7 @@ export const getProjectStatsFn = createServerFn({ method: 'GET' })
     const stats = {
       total: 0,
       pending: 0,
+      waiting: 0,
       submitted: 0,
       skipped: 0,
     }
@@ -314,6 +315,8 @@ export const getProjectStatsFn = createServerFn({ method: 'GET' })
       stats.total += count
       if (row.status === 'PENDING') {
         stats.pending = count
+      } else if (row.status === 'WAITING') {
+        stats.waiting = count
       } else if (row.status === 'SUBMITTED') {
         stats.submitted = count
       } else {
@@ -342,12 +345,15 @@ export const updateProjectBacklinkStatusFn = createServerFn({ method: 'POST' })
     const { projectId, backlinkId, status, submittedUrl } = data
     const now = new Date().toISOString()
 
+    const shouldRecordSubmission =
+      status === 'WAITING' || status === 'SUBMITTED'
+
     await db
       .update(projectBacklinks)
       .set({
         status,
-        submittedAt: status === 'SUBMITTED' ? now : null,
-        submittedUrl: status === 'SUBMITTED' ? (submittedUrl ?? null) : null,
+        submittedAt: shouldRecordSubmission ? now : null,
+        submittedUrl: shouldRecordSubmission ? (submittedUrl ?? null) : null,
         updatedAt: now,
       })
       .where(

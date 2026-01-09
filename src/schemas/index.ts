@@ -127,7 +127,7 @@ export type BacklinksFiltersValues = z.infer<typeof backlinksFiltersSchema>
 // ============================================
 export const projectBacklinksFiltersSchema = z.object({
   search: z.string().default(''),
-  status: z.enum(['PENDING', 'SUBMITTED', 'SKIPPED']).optional(),
+  status: z.enum(['PENDING', 'WAITING', 'SUBMITTED', 'SKIPPED']).optional(),
   category: z
     .enum([
       'Open Source',

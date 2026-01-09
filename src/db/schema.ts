@@ -55,7 +55,9 @@ export const projectBacklinks = sqliteTable('project_backlinks', {
   backlinkId: text('backlink_id')
     .notNull()
     .references(() => backlinks.id, { onDelete: 'cascade' }),
-  status: text('status', { enum: ['PENDING', 'SUBMITTED', 'SKIPPED'] })
+  status: text('status', {
+    enum: ['PENDING', 'WAITING', 'SUBMITTED', 'SKIPPED'],
+  })
     .notNull()
     .default('PENDING'),
   submittedAt: text('submitted_at'),

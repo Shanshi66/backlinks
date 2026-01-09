@@ -1,8 +1,9 @@
-import { CheckCircle, Clock, List, SkipForward } from 'lucide-react'
+import { CheckCircle, Clock, Hourglass, List, SkipForward } from 'lucide-react'
 
 type Stats = {
   total: number
   pending: number
+  waiting: number
   submitted: number
   skipped: number
 }
@@ -27,6 +28,12 @@ export function StatsCards({ stats, isLoading }: Props) {
       color: 'text-yellow-600',
     },
     {
+      label: 'Waiting',
+      value: stats.waiting,
+      icon: Hourglass,
+      color: 'text-blue-600',
+    },
+    {
       label: 'Submitted',
       value: stats.submitted,
       icon: CheckCircle,
@@ -41,7 +48,7 @@ export function StatsCards({ stats, isLoading }: Props) {
   ]
 
   return (
-    <div className="grid grid-cols-4 gap-4">
+    <div className="grid grid-cols-5 gap-4">
       {cards.map((card) => (
         <div
           key={card.label}

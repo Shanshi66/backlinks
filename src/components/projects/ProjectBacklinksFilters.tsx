@@ -125,6 +125,7 @@ export function ProjectBacklinksFilters({ filters, onFiltersChange }: Props) {
                 <SelectContent>
                   <SelectItem value="all">All</SelectItem>
                   <SelectItem value="PENDING">Pending</SelectItem>
+                  <SelectItem value="WAITING">Waiting</SelectItem>
                   <SelectItem value="SUBMITTED">Submitted</SelectItem>
                   <SelectItem value="SKIPPED">Skipped</SelectItem>
                 </SelectContent>
