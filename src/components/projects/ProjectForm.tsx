@@ -14,6 +14,7 @@ import { Input } from '@/components/ui/input'
 import {
   Field,
   FieldDescription,
+  FieldError,
   FieldGroup,
   FieldLabel,
 } from '@/components/ui/field'
@@ -39,6 +40,20 @@ export function ProjectForm({
     defaultValues: {
       name: '',
       domain: '',
+    },
+    validators: {
+      onSubmit: ({ value }) => {
+        const result = projectFormSchema.safeParse(value)
+        if (!result.success) {
+          const fieldErrors: Record<string, string> = {}
+          for (const issue of result.error.issues) {
+            const field = issue.path[0] as string
+            fieldErrors[field] = issue.message
+          }
+          return fieldErrors
+        }
+        return undefined
+      },
     },
     onSubmit: async ({ value }) => {
       const parsed = projectFormSchema.parse(value)
@@ -94,6 +109,11 @@ export function ProjectForm({
                     onBlur={field.handleBlur}
                     autoFocus
                   />
+                  <FieldError
+                    errors={(
+                      field.state.meta.errors as unknown as Array<string>
+                    ).filter(Boolean)}
+                  />
                 </Field>
               )}
             </form.Field>
@@ -113,6 +133,11 @@ export function ProjectForm({
                   <FieldDescription>
                     Optional. Enter without http:// or https://
                   </FieldDescription>
+                  <FieldError
+                    errors={(
+                      field.state.meta.errors as unknown as Array<string>
+                    ).filter(Boolean)}
+                  />
                 </Field>
               )}
             </form.Field>
