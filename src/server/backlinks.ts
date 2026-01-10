@@ -21,7 +21,7 @@ import type {
 } from '@/types'
 import type { Database } from '@/db'
 import { backlinks, createDb, projectBacklinks, projects } from '@/db'
-import { authMiddleware } from '@/lib/session'
+import { authMiddleware } from '@/lib/middleware'
 
 // ============================================
 // Type Definitions
