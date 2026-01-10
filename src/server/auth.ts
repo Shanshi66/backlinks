@@ -1,12 +1,13 @@
 import { createServerFn, createServerOnlyFn } from '@tanstack/react-start'
+import { env } from 'cloudflare:workers'
 import { useAppSession } from '@/lib/session'
 
 // Server-only function to validate credentials against environment variables
 // This ensures sensitive env vars are never exposed to client bundle
 const validateCredentials = createServerOnlyFn(
   (email: string, password: string) => {
-    const validEmail = process.env.AUTH_EMAIL
-    const validPassword = process.env.AUTH_PASSWORD
+    const validEmail = env.AUTH_EMAIL
+    const validPassword = env.AUTH_PASSWORD
     return email === validEmail && password === validPassword
   },
 )
