@@ -27,3 +27,7 @@ pnpm run lint
 # 2. generate migrations
 pnpm run db:generate
 ```
+
+## Other
+
+- `.chat` 文件夹也需要添加到 git 仓库中
