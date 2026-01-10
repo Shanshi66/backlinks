@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react'
 import { AlertCircle, CheckCircle2, FileJson, Upload } from 'lucide-react'
-import type { BacklinkImportItem } from '@/schemas'
+import type { BacklinkImportItem } from '@/types'
 import {
   Dialog,
   DialogContent,
@@ -10,7 +10,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
-import { backlinkImportSchema } from '@/schemas'
+import { backlinkImportSchema } from '@/types'
 
 type ImportResult = {
   success: number

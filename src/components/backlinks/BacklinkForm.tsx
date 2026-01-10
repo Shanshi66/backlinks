@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { useForm } from '@tanstack/react-form'
 import type { Account, Backlink, Category, PriceType } from '@/types'
 import { backlinks } from '@/db/schema'
-import { backlinkFormSchema } from '@/schemas'
+import { backlinkFormSchema } from '@/types'
 import {
   Dialog,
   DialogContent,

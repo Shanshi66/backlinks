@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useForm } from '@tanstack/react-form'
 import type { Project } from '@/db/schema'
-import { projectFormSchema } from '@/schemas'
+import { projectFormSchema } from '@/types'
 import {
   Dialog,
   DialogContent,

@@ -7,16 +7,15 @@ import type { SortingState } from '@tanstack/react-table'
 import type {
   Account,
   Backlink,
+  BacklinkImportItem,
   BacklinksSortBy,
   Category,
-  PriceType,
-  SortOrder,
+  PriceType, SortOrder 
 } from '@/types'
 import type {
   ColumnFilters,
   FilterChangeHandlers,
 } from '@/components/backlinks/columns'
-import type { BacklinkImportItem } from '@/schemas'
 import { usePageHeader } from '@/components/dashboard/PageHeaderContext'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
