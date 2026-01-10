@@ -11,7 +11,7 @@ import type {
 } from '@/types'
 import type { Database } from '@/db'
 import { backlinks, createDb, projectBacklinks, projects } from '@/db'
-import { requireAuth } from '@/lib/session'
+import { authMiddleware } from '@/lib/session'
 
 // ============================================
 // Type Definitions
@@ -309,65 +309,64 @@ export async function updateProjectBacklinkStatus(
 // Server Functions (Thin wrappers with auth)
 // ============================================
 
-export const listProjectsFn = createServerFn({ method: 'GET' }).handler(
-  async () => {
-    await requireAuth()
+export const listProjectsFn = createServerFn({ method: 'GET' })
+  .middleware([authMiddleware])
+  .handler(async () => {
     return listProjects(createDb(env.DB))
-  },
-)
+  })
 
 export const getProjectFn = createServerFn({ method: 'GET' })
+  .middleware([authMiddleware])
   .inputValidator((id: string) => id)
   .handler(async ({ data: id }) => {
-    await requireAuth()
     return getProject(createDb(env.DB), id)
   })
 
 export const createProjectFn = createServerFn({ method: 'POST' })
+  .middleware([authMiddleware])
   .inputValidator((input: ProjectInput) => input)
   .handler(async ({ data }) => {
-    await requireAuth()
     return createProject(createDb(env.DB), data)
   })
 
 export const updateProjectFn = createServerFn({ method: 'POST' })
+  .middleware([authMiddleware])
   .inputValidator((input: { id: string } & ProjectInput) => input)
   .handler(async ({ data }) => {
-    await requireAuth()
     return updateProject(createDb(env.DB), data)
   })
 
 export const deleteProjectFn = createServerFn({ method: 'POST' })
+  .middleware([authMiddleware])
   .inputValidator((id: string) => id)
   .handler(async ({ data: id }) => {
-    await requireAuth()
     return deleteProject(createDb(env.DB), id)
   })
 
 export const getProjectBacklinkCountFn = createServerFn({ method: 'GET' })
+  .middleware([authMiddleware])
   .inputValidator((id: string) => id)
   .handler(async ({ data: id }) => {
-    await requireAuth()
     return getProjectBacklinkCount(createDb(env.DB), id)
   })
 
 export const listProjectBacklinksFn = createServerFn({ method: 'GET' })
+  .middleware([authMiddleware])
   .inputValidator((params: ProjectBacklinksListParams) => params)
   .handler(async ({ data }) => {
-    await requireAuth()
     return listProjectBacklinks(createDb(env.DB), data)
   })
 
 export const getProjectStatsFn = createServerFn({ method: 'GET' })
+  .middleware([authMiddleware])
   .inputValidator((projectId: string) => projectId)
   .handler(async ({ data: projectId }) => {
-    await requireAuth()
     return getProjectStats(createDb(env.DB), projectId)
   })
 
 export const updateProjectBacklinkStatusFn = createServerFn({ method: 'POST' })
+  .middleware([authMiddleware])
   .inputValidator((input: UpdateStatusInput) => input)
   .handler(async ({ data }) => {
-    await requireAuth()
     return updateProjectBacklinkStatus(createDb(env.DB), data)
   })

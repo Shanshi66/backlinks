@@ -21,7 +21,7 @@ import type {
 } from '@/types'
 import type { Database } from '@/db'
 import { backlinks, createDb, projectBacklinks, projects } from '@/db'
-import { requireAuth } from '@/lib/session'
+import { authMiddleware } from '@/lib/session'
 
 // ============================================
 // Type Definitions
@@ -365,57 +365,56 @@ export async function importBacklinks(
 // ============================================
 
 export const listBacklinksFn = createServerFn({ method: 'GET' })
+  .middleware([authMiddleware])
   .inputValidator((params: BacklinksListParams) => params)
   .handler(async ({ data }) => {
-    await requireAuth()
     return listBacklinks(createDb(env.DB), data)
   })
 
 export const getBacklinkFn = createServerFn({ method: 'GET' })
+  .middleware([authMiddleware])
   .inputValidator((id: string) => id)
   .handler(async ({ data: id }) => {
-    await requireAuth()
     return getBacklink(createDb(env.DB), id)
   })
 
 export const createBacklinkFn = createServerFn({ method: 'POST' })
+  .middleware([authMiddleware])
   .inputValidator((input: BacklinkInput) => input)
   .handler(async ({ data }) => {
-    await requireAuth()
     return createBacklink(createDb(env.DB), data)
   })
 
 export const updateBacklinkFn = createServerFn({ method: 'POST' })
+  .middleware([authMiddleware])
   .inputValidator((input: { id: string } & BacklinkInput) => input)
   .handler(async ({ data }) => {
-    await requireAuth()
     return updateBacklink(createDb(env.DB), data)
   })
 
 export const deleteBacklinkFn = createServerFn({ method: 'POST' })
+  .middleware([authMiddleware])
   .inputValidator((id: string) => id)
   .handler(async ({ data: id }) => {
-    await requireAuth()
     return deleteBacklink(createDb(env.DB), id)
   })
 
 export const getBacklinkProjectCountFn = createServerFn({ method: 'GET' })
+  .middleware([authMiddleware])
   .inputValidator((id: string) => id)
   .handler(async ({ data: id }) => {
-    await requireAuth()
     return getBacklinkProjectCount(createDb(env.DB), id)
   })
 
-export const exportBacklinksFn = createServerFn({ method: 'GET' }).handler(
-  async () => {
-    await requireAuth()
+export const exportBacklinksFn = createServerFn({ method: 'GET' })
+  .middleware([authMiddleware])
+  .handler(async () => {
     return exportBacklinks(createDb(env.DB))
-  },
-)
+  })
 
 export const importBacklinksFn = createServerFn({ method: 'POST' })
+  .middleware([authMiddleware])
   .inputValidator((input: { backlinks: Array<BacklinkInput> }) => input)
   .handler(async ({ data }) => {
-    await requireAuth()
     return importBacklinks(createDb(env.DB), data)
   })

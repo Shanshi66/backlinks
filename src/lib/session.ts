@@ -1,4 +1,6 @@
 import { useSession } from '@tanstack/react-start/server'
+import { createMiddleware } from '@tanstack/react-start'
+import { env } from 'cloudflare:workers'
 
 export type SessionData = {
   email?: string
@@ -7,14 +9,20 @@ export type SessionData = {
 
 export function useAppSession() {
   return useSession<SessionData>({
-    password: process.env.SESSION_SECRET,
+    password: env.SESSION_SECRET,
   })
 }
 
-export async function requireAuth() {
-  const session = await useAppSession()
-  if (!session.data.isAuthenticated) {
-    throw new Error('Unauthorized')
-  }
-  return session.data
-}
+export const authMiddleware = createMiddleware({ type: 'function' }).server(
+  async ({ next }) => {
+    const session = await useAppSession()
+    if (!session.data.isAuthenticated) {
+      throw new Error('Unauthorized')
+    }
+    return next({
+      context: {
+        user: session.data,
+      },
+    })
+  },
+)
