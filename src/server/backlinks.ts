@@ -21,16 +21,7 @@ import type {
 } from '@/types'
 import type { Database } from '@/db'
 import { backlinks, createDb, projectBacklinks, projects } from '@/db'
-import { useAppSession } from '@/lib/session'
-
-// Auth middleware helper
-async function requireAuth() {
-  const session = await useAppSession()
-  if (!session.data.isAuthenticated) {
-    throw new Error('Unauthorized')
-  }
-  return session.data
-}
+import { requireAuth } from '@/lib/session'
 
 // ============================================
 // Type Definitions
