@@ -66,6 +66,7 @@ type Stats = {
   waiting: number
   submitted: number
   skipped: number
+  failed: number
 }
 
 type FiltersType = {
@@ -106,6 +107,7 @@ function ProjectDetailPage() {
     waiting: 0,
     submitted: 0,
     skipped: 0,
+    failed: 0,
   })
   const [page, setPage] = useState(1)
   const [totalPages, setTotalPages] = useState(1)
@@ -365,7 +367,9 @@ function ProjectDetailPage() {
             ? 'waiting'
             : status === 'SKIPPED'
               ? 'skipped'
-              : 'pending'
+              : status === 'FAILED'
+                ? 'failed'
+                : 'pending'
       toast.success(`Marked as ${statusLabel}`)
     } catch {
       toast.error('Failed to update status')

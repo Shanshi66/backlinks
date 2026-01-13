@@ -211,7 +211,7 @@ describe('Projects Handler Functions', () => {
 
       // Create backlinks
       const now = new Date().toISOString()
-      for (let i = 0; i < 5; i++) {
+      for (let i = 0; i < 6; i++) {
         await db.insert(backlinks).values({
           id: crypto.randomUUID(),
           url: `https://example${i}.com`,
@@ -226,7 +226,14 @@ describe('Projects Handler Functions', () => {
 
       // Manually create project_backlinks with different statuses
       const allBacklinks = await db.select().from(backlinks)
-      const statuses = ['PENDING', 'PENDING', 'SUBMITTED', 'WAITING', 'SKIPPED']
+      const statuses = [
+        'PENDING',
+        'PENDING',
+        'SUBMITTED',
+        'WAITING',
+        'SKIPPED',
+        'FAILED',
+      ]
 
       for (let i = 0; i < allBacklinks.length; i++) {
         await db.insert(projectBacklinks).values({
@@ -237,7 +244,8 @@ describe('Projects Handler Functions', () => {
             | 'PENDING'
             | 'SUBMITTED'
             | 'WAITING'
-            | 'SKIPPED',
+            | 'SKIPPED'
+            | 'FAILED',
           createdAt: now,
           updatedAt: now,
         })
@@ -245,11 +253,12 @@ describe('Projects Handler Functions', () => {
 
       const stats = await getProjectStats(db, project.id)
 
-      expect(stats.total).toBe(5)
+      expect(stats.total).toBe(6)
       expect(stats.pending).toBe(2)
       expect(stats.submitted).toBe(1)
       expect(stats.waiting).toBe(1)
       expect(stats.skipped).toBe(1)
+      expect(stats.failed).toBe(1)
     })
   })
 
@@ -289,6 +298,43 @@ describe('Projects Handler Functions', () => {
       expect(result.items[0].status).toBe('SUBMITTED')
       expect(result.items[0].submittedAt).toBeDefined()
       expect(result.items[0].submittedUrl).toBe('https://submitted.com/post')
+    })
+
+    it('should update status to FAILED and clear timestamps', async () => {
+      // Create project and backlink
+      const project = await createProject(db, { name: 'Test' })
+      const now = new Date().toISOString()
+      const backlinkId = crypto.randomUUID()
+      await db.insert(backlinks).values({
+        id: backlinkId,
+        url: 'https://example.com',
+        title: 'Example',
+        priceType: 'Free',
+        dofollow: 1,
+        account: 'required',
+        createdAt: now,
+        updatedAt: now,
+      })
+      await db.insert(projectBacklinks).values({
+        id: crypto.randomUUID(),
+        projectId: project.id,
+        backlinkId: backlinkId,
+        status: 'WAITING',
+        submittedAt: now,
+        createdAt: now,
+        updatedAt: now,
+      })
+
+      await updateProjectBacklinkStatus(db, {
+        projectId: project.id,
+        backlinkId: backlinkId,
+        status: 'FAILED',
+      })
+
+      const result = await listProjectBacklinks(db, { projectId: project.id })
+      expect(result.items[0].status).toBe('FAILED')
+      expect(result.items[0].submittedAt).toBeNull()
+      expect(result.items[0].submittedUrl).toBeNull()
     })
 
     it('should clear submittedAt when status is PENDING', async () => {

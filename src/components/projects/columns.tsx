@@ -9,6 +9,7 @@ import {
   FilterIcon,
   SkipForwardIcon,
   UndoIcon,
+  XIcon,
 } from 'lucide-react'
 import type { Column } from '@tanstack/react-table'
 import type { Account, Category, PriceType, Status } from '@/types'
@@ -190,6 +191,12 @@ const getStatusBadge = (status: Status) => {
           Skipped
         </Badge>
       )
+    case 'FAILED':
+      return (
+        <Badge variant="outline" className="text-red-600 border-red-600">
+          Failed
+        </Badge>
+      )
     default:
       return <Badge variant="outline">{status}</Badge>
   }
@@ -318,6 +325,7 @@ export const createProjectBacklinksColumns = (
           { value: 'WAITING' as Status, label: 'Waiting' },
           { value: 'SUBMITTED' as Status, label: 'Submitted' },
           { value: 'SKIPPED' as Status, label: 'Skipped' },
+          { value: 'FAILED' as Status, label: 'Failed' },
         ]}
         selectedValues={filters.status}
         onFilterChange={filterHandlers.onStatusChange}
@@ -452,18 +460,32 @@ export const createProjectBacklinksColumns = (
             </>
           )}
           {pb.status === 'WAITING' && (
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              onClick={() => onStatusChange(pb.backlinkId, 'SUBMITTED')}
-              title="Confirm Submitted"
-              disabled={isItemUpdating}
-              className="text-green-600 hover:text-green-600"
-            >
-              <CheckIcon className="h-4 w-4" />
-            </Button>
+            <>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                onClick={() => onStatusChange(pb.backlinkId, 'SUBMITTED')}
+                title="Confirm Submitted"
+                disabled={isItemUpdating}
+                className="text-green-600 hover:text-green-600"
+              >
+                <CheckIcon className="h-4 w-4" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                onClick={() => onStatusChange(pb.backlinkId, 'FAILED')}
+                title="Mark as Failed"
+                disabled={isItemUpdating}
+                className="text-red-600 hover:text-red-600"
+              >
+                <XIcon className="h-4 w-4" />
+              </Button>
+            </>
           )}
-          {(pb.status === 'SUBMITTED' || pb.status === 'SKIPPED') && (
+          {(pb.status === 'SUBMITTED' ||
+            pb.status === 'SKIPPED' ||
+            pb.status === 'FAILED') && (
             <Button
               variant="ghost"
               size="icon-sm"

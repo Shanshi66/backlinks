@@ -99,3 +99,13 @@ projectBacklinks 表中的 status 字段增加 waiting 状态，表示外链已�
 ## 增加 coverage test
 
 使用 ref 查看 vitest 文档，特别是 coverage 相关文档，给目前的代码库增加 coverage test
+
+## 增加 failed 状态
+
+projectBacklinks 表中的 status 字段增加 failed 字段，waiting 之后如果没有被接受，则状态为 failed.
+
+状态流转:
+
+1. 正常:pending -> waiting -> submitted
+2. 失败:pending -> waiting -> failed
+3. 跳过:pending -> skipped

@@ -259,6 +259,7 @@ export async function getProjectStats(db: Database, projectId: string) {
     waiting: 0,
     submitted: 0,
     skipped: 0,
+    failed: 0,
   }
 
   for (const row of result) {
@@ -270,8 +271,10 @@ export async function getProjectStats(db: Database, projectId: string) {
       stats.waiting = count
     } else if (row.status === 'SUBMITTED') {
       stats.submitted = count
-    } else {
+    } else if (row.status === 'SKIPPED') {
       stats.skipped = count
+    } else {
+      stats.failed = count
     }
   }
 
