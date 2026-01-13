@@ -109,3 +109,7 @@ projectBacklinks 表中的 status 字段增加 failed 字段，waiting 之后如
 1. 正常:pending -> waiting -> submitted
 2. 失败:pending -> waiting -> failed
 3. 跳过:pending -> skipped
+
+## project backlinks status 默认只显示 pending 和 waiting
+
+project backlinks status 默认只显示 pending 和 waiting，不显示 submitted、skipped 和 failed 状态。

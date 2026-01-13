@@ -80,7 +80,7 @@ type FiltersType = {
 
 const initialFilters: FiltersType = {
   search: '',
-  status: [],
+  status: ['PENDING', 'WAITING'],
   category: [],
   priceType: [],
   dofollow: [],
