@@ -29,7 +29,13 @@ export type SortOrder = 'asc' | 'desc'
 // ============================================
 
 /** 外链库排序字段 */
-export type BacklinksSortBy = 'dr' | 'price' | 'createdAt' | 'title' | 'traffic'
+export type BacklinksSortBy =
+  | 'dr'
+  | 'price'
+  | 'createdAt'
+  | 'title'
+  | 'traffic'
+  | 'failCount'
 
 /** 项目外链排序字段 */
 export type ProjectBacklinksSortBy =
@@ -39,6 +45,7 @@ export type ProjectBacklinksSortBy =
   | 'traffic'
   | 'status'
   | 'submittedAt'
+  | 'failCount'
 
 // ============================================
 // 重导出实体类型
@@ -149,7 +156,7 @@ export const backlinksFiltersSchema = z.object({
   dofollow: z.boolean().optional(),
   account: z.enum(backlinks.account.enumValues).optional(),
   sortBy: z
-    .enum(['dr', 'price', 'createdAt', 'title', 'traffic'])
+    .enum(['dr', 'price', 'createdAt', 'title', 'traffic', 'failCount'])
     .default('createdAt'),
   sortOrder: z.enum(['asc', 'desc']).default('desc'),
 })
@@ -167,7 +174,15 @@ export const projectBacklinksFiltersSchema = z.object({
   dofollow: z.boolean().optional(),
   account: z.enum(backlinks.account.enumValues).optional(),
   sortBy: z
-    .enum(['dr', 'price', 'title', 'traffic', 'status', 'submittedAt'])
+    .enum([
+      'dr',
+      'price',
+      'title',
+      'traffic',
+      'status',
+      'submittedAt',
+      'failCount',
+    ])
     .default('title'),
   sortOrder: z.enum(['asc', 'desc']).default('asc'),
 })

@@ -57,6 +57,7 @@ type ProjectBacklinkItem = {
     priceType: PriceType
     dofollow: number
     account: Account
+    failCount: number
   }
 }
 

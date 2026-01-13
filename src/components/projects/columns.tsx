@@ -155,6 +155,7 @@ export type ProjectBacklinkItem = {
     priceType: PriceType
     dofollow: number
     account: Account
+    failCount: number
   }
 }
 
@@ -421,6 +422,24 @@ export const createProjectBacklinksColumns = (
           >
             {account === 'required' ? 'Required' : 'Optional'}
           </Badge>
+        </div>
+      )
+    },
+  }),
+  columnHelper.accessor((row) => row.backlink.failCount, {
+    id: 'failCount',
+    header: ({ column }) => <SortableHeader column={column} title="Fails" />,
+    meta: { className: 'text-center' },
+    enableSorting: true,
+    cell: ({ getValue }) => {
+      const failCount = getValue()
+      return (
+        <div className="text-center">
+          {failCount > 0 ? (
+            <span className="text-red-600 font-medium">{failCount}</span>
+          ) : (
+            <span className="text-muted-foreground">0</span>
+          )}
         </div>
       )
     },

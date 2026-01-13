@@ -25,6 +25,7 @@ export const backlinks = sqliteTable('backlinks', {
     .notNull()
     .default('optional'),
   notes: text('notes'),
+  failCount: integer('fail_count').notNull().default(0),
   createdAt: text('created_at')
     .notNull()
     .$defaultFn(() => new Date().toISOString()),

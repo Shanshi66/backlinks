@@ -113,3 +113,7 @@ projectBacklinks 表中的 status 字段增加 failed 字段，waiting 之后如
 ## project backlinks status 默认只显示 pending 和 waiting
 
 project backlinks status 默认只显示 pending 和 waiting，不显示 submitted、skipped 和 failed 状态。
+
+## fail count 字段
+
+backlinks table 中增加一个 fail_count 字段，用于记录外链失败次数，类型为 integer，默认值为 0。在 Project 页面提交外链时，每失败一次，fail_count 增加 1。在 library 和 Project 页面展示时，显示 fail_count 字段，并且支持排序。

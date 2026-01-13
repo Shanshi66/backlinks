@@ -144,6 +144,7 @@ export async function listBacklinks(db: Database, data: BacklinksListParams) {
     createdAt: backlinks.createdAt,
     title: backlinks.title,
     traffic: backlinks.traffic,
+    failCount: backlinks.failCount,
   }[sortBy]
 
   const orderFn = sortOrder === 'asc' ? asc : desc

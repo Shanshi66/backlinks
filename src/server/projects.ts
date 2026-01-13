@@ -189,6 +189,7 @@ export async function listProjectBacklinks(
     traffic: backlinks.traffic,
     status: projectBacklinks.status,
     submittedAt: projectBacklinks.submittedAt,
+    failCount: backlinks.failCount,
   }[sortBy]
 
   const orderFn = sortOrder === 'asc' ? asc : desc
@@ -225,6 +226,7 @@ export async function listProjectBacklinks(
         priceType: backlinks.priceType,
         dofollow: backlinks.dofollow,
         account: backlinks.account,
+        failCount: backlinks.failCount,
       },
     })
     .from(projectBacklinks)
@@ -304,6 +306,17 @@ export async function updateProjectBacklinkStatus(
         eq(projectBacklinks.backlinkId, backlinkId),
       ),
     )
+
+  // 当状态变为 FAILED 时，增加 backlinks 表的 fail_count
+  if (status === 'FAILED') {
+    await db
+      .update(backlinks)
+      .set({
+        failCount: sql`${backlinks.failCount} + 1`,
+        updatedAt: now,
+      })
+      .where(eq(backlinks.id, backlinkId))
+  }
 
   return { success: true }
 }

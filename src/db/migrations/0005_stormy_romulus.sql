@@ -1,0 +1,1 @@
+ALTER TABLE `backlinks` ADD `fail_count` integer DEFAULT 0 NOT NULL;
