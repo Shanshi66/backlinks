@@ -290,6 +290,18 @@ export async function updateProjectBacklinkStatus(
   const { projectId, backlinkId, status, submittedUrl } = data
   const now = new Date().toISOString()
 
+  // 先查询当前状态，用于判断是否需要调整 fail_count
+  const currentResult = await db
+    .select({ status: projectBacklinks.status })
+    .from(projectBacklinks)
+    .where(
+      and(
+        eq(projectBacklinks.projectId, projectId),
+        eq(projectBacklinks.backlinkId, backlinkId),
+      ),
+    )
+  const currentStatus = currentResult[0]?.status
+
   const shouldRecordSubmission = status === 'WAITING' || status === 'SUBMITTED'
 
   await db
@@ -313,6 +325,17 @@ export async function updateProjectBacklinkStatus(
       .update(backlinks)
       .set({
         failCount: sql`${backlinks.failCount} + 1`,
+        updatedAt: now,
+      })
+      .where(eq(backlinks.id, backlinkId))
+  }
+
+  // 当从 FAILED 状态 revert 回 PENDING 时，减少 fail_count
+  if (currentStatus === 'FAILED' && status === 'PENDING') {
+    await db
+      .update(backlinks)
+      .set({
+        failCount: sql`MAX(0, ${backlinks.failCount} - 1)`,
         updatedAt: now,
       })
       .where(eq(backlinks.id, backlinkId))
